@@ -40,6 +40,7 @@ Moving the app into this directory does not require creating a new deployment or
 
 ## Documentation
 
+- Deploy to [Cloudflare](docs/cloudflare.md), [Fly.io](docs/flyio.md) or [Railway](docs/railway.md)
 - [Original implementation notes](docs/original-app-readme.md)
 - [Booth coordinates](docs/booth-coordinates.md)
 - [Privacy launch checklist](docs/privacy-launch-checklist.md)
