@@ -1,0 +1,12 @@
+{
+  "name": "helloworld-applet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "applet dev",
+    "build": "applet build --dry-run",
+    "deploy": "applet deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.13" }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "helloworld-durable-objects",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir generated",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.13" },
+  "devDependencies": { "wrangler": "4.172.1" }
+}

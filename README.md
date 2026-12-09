@@ -8,12 +8,24 @@ The intended exercise generalizes `/Users/mdl/workspace/applet-one/internal-exam
 
 ```text
 apps/
-  marketbites-reference/   # Existing full app, Applet.one deployment and app-specific docs
+  helloworld-railway/        # Bun + persistent-volume SQLite
+  helloworld-fly/            # Bun + persistent-volume SQLite
+  helloworld-applet/         # Applet.one managed SQLite
+  helloworld-durable-objects/ # Cloudflare Durable Object SQLite
+  marketbites-reference/     # Existing full app, Applet.one deployment and app-specific docs
 specs/                    # Exercise requirements and application concept
 README.md                 # Course overview
 ```
 
-Each app is self-contained, with its own dependencies, build/test commands and deployment configuration. Run application commands from its directory. Hello World variants and the simplified exercise apps are not implemented yet.
+Each app is self-contained, with its own dependencies, build/test commands and deployment configuration. Run application commands from its directory. The four Hello World counters are implemented; the simplified MarketBites exercise app is not yet implemented.
+
+## Hello World counters
+
+Choose one: [Railway](apps/helloworld-railway/), [Fly.io](apps/helloworld-fly/), [Applet.one](apps/helloworld-applet/) or [Cloudflare Durable Objects](apps/helloworld-durable-objects/). Each app's README has local and deployment commands.
+
+All four use the same UI and API: `GET /api/counter` and `POST /api/counter/increment`. The counter is shared, initialized only once and incremented atomically in SQLite. No accounts, cookies or separate database service. Cross-origin browser writes are rejected; a per-instance 120-writes/minute limit provides basic demo protection, not production-grade abuse prevention.
+
+Validation: 24 API/storage tests passed; all four actual local runtimes passed browser increment, refresh, second-browser, mobile-layout and process-restart persistence checks. Applet/Cloudflare dry-run builds and Fly configuration validation passed. Public deployments and provider-side redeployment persistence checks are still pending.
 
 ## First deployed version: original app baseline
 
@@ -21,7 +33,7 @@ Each app is self-contained, with its own dependencies, build/test commands and d
 
 This repository now includes a copy of the original Bonn Glühwein app, deployed separately through Applet.one as `market-reviews-exercise` in workspace `demo`. The original application and its live database are untouched. No original runtime state, credentials or Git history were copied.
 
-The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The counter and other deployment targets are not implemented yet.
+The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The separate Hello World apps cover all four deployment targets; this full reference app remains Applet.one-only.
 
 The app lives in [`apps/marketbites-reference/`](apps/marketbites-reference/). Its [README](apps/marketbites-reference/README.md) covers deployment identity, persistence and validation. The original implementation documentation is preserved in [its docs folder](apps/marketbites-reference/docs/original-app-readme.md). Imported asset permissions and copied operator/legal notices still need review for this new deployment; no new permissions or legal review are implied by copying the app.
 

@@ -10,3 +10,5 @@ generated/
 test-results/
 playwright-report/
 screenshots/
+# Local Hello World SQLite state (keep the reference app's data/ fixtures tracked).
+apps/helloworld-*/data/
