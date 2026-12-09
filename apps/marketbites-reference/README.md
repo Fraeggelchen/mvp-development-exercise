@@ -1,49 +1,49 @@
-# MarketBites reference app
+# MarketBites — MVP workshop reference
 
-The existing full-featured Bonn market app, rebranded as MarketBites. This is a reference implementation, **not** the simplified exercise app. See the [repository overview](../../README.md) and [exercise specifications](../../specs/exercise-1.md).
+A food-and-drink rating app for exploring MVP development. Use it as a working reference, then build the simpler version described in [Exercise 1](../../specs/exercise-1.md).
 
-**Live:** https://market-bites.applet.works
+## Run
 
-The app retains the original 17 stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. The legacy `wine` API/database field and `bg_visitor` cookie remain unchanged for compatibility; the UI labels that dimension “Geschmack”.
-
-## Run and test
-
-Run all commands from this directory. Requires Node.js 22.13+ and Applet CLI (validated with 0.4.7).
+Requires Node.js 22.13+.
 
 ```sh
+npm install -g @applet-one/cli
 npm ci
-npm run dev
-# http://127.0.0.1:8787
+npm run dev                 # http://127.0.0.1:8787
 ```
+
+Restart `npm run dev` after frontend changes.
+
+## Test
 
 ```sh
 npm run typecheck
 npm test
-# Install browsers first if needed: npx playwright install chromium webkit
+npx playwright install chromium webkit
 npm run test:browser
-applet build --dry-run
 ```
 
-Re-running `npm run dev` rebuilds frontend changes. Generated output, dependencies, screenshots, test results and local Applet state belong in this directory and are ignored by Git.
+## Deploy to Applet.one
 
-## Deploy and preserve state
+Choose your own app name in `wrangler.jsonc` and workspace in `applet.jsonc` before deploying a workshop copy.
 
 ```sh
+applet login
 npm run deploy
 ```
 
-Deployment builds before publishing. The npm package is named `marketbites`; the hosting identifier remains `market-reviews-exercise` in `wrangler.jsonc`, in Applet workspace `demo`.
+Deployment builds the frontend and images before publishing. Do not use `--sync-source`.
 
-Keep the `APPLET_STATE` binding, `AppletState` class and object name `default` stable across redeployments to preserve data. Do not use `--sync-source`: the embedded media bundle is intentionally larger than the editable-source service supports.
+Keep the app identity, `APPLET_STATE` binding, `AppletState` class and object name `default` unchanged to preserve ratings across deployments.
 
-Moving the app into this directory does not require creating a new deployment or changing its database identity. Local `.applet/` state is kept alongside the app.
+## Other deployment options
 
-## Documentation
+- [Cloudflare Durable Objects](docs/cloudflare.md)
+- [Fly.io](docs/flyio.md)
+- [Railway](docs/railway.md)
 
-- Deploy to [Cloudflare](docs/cloudflare.md), [Fly.io](docs/flyio.md) or [Railway](docs/railway.md)
-- [Original implementation notes](docs/original-app-readme.md)
-- [Booth coordinates](docs/booth-coordinates.md)
-- [Privacy launch checklist](docs/privacy-launch-checklist.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.txt)
+## Workshop notes
 
-Imported asset permissions and copied operator/legal notices still need review for this deployment. The copy does not imply new permissions or legal review.
+This reference includes maps, galleries, favorites and cookie-based voting. The workshop's simpler app does not need all of these features.
+
+Source images and seed data are included. Before publishing your own copy, review image permissions and replace the operator/privacy details. See [third-party notices](THIRD_PARTY_NOTICES.txt).

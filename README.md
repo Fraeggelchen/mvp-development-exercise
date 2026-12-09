@@ -35,7 +35,7 @@ This repository now includes a copy of the original Bonn Glühwein app, deployed
 
 The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The separate Hello World apps cover all four deployment targets; this full reference app remains Applet.one-only.
 
-The app lives in [`apps/marketbites-reference/`](apps/marketbites-reference/). Its [README](apps/marketbites-reference/README.md) covers deployment identity, persistence and validation. The original implementation documentation is preserved in [its docs folder](apps/marketbites-reference/docs/original-app-readme.md). Imported asset permissions and copied operator/legal notices still need review for this new deployment; no new permissions or legal review are implied by copying the app.
+The app lives in [`apps/marketbites-reference/`](apps/marketbites-reference/). Its [README](apps/marketbites-reference/README.md) covers running, testing and deploying a workshop copy. Imported asset permissions and copied operator/legal notices still need review before publishing your own copy.
 
 ### Run and deploy
 
