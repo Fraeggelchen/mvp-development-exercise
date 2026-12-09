@@ -1,6 +1,6 @@
 # Deploy MarketBites to Railway
 
-Use Bun, SQLite and a persistent Railway volume. See [Hello World](../../helloworld-railway/) for the server and infrastructure pattern.
+Use Bun, SQLite and a persistent Railway volume. See [Hello World](../../helloworld-railway/README.md) for the server and infrastructure pattern.
 
 ## Setup
 
@@ -14,7 +14,7 @@ Use TypeScript IaC rather than the deprecated `railway.json` format.
 
 ## Deploy
 
-Run from `apps/marketbites-reference/`, using the project and service names from your IaC file:
+Run from `apps/marketbites/`, using the project and service names from your IaC file:
 
 ```sh
 npm ci

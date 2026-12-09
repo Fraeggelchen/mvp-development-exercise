@@ -1,6 +1,6 @@
 # Deploy MarketBites to Fly.io
 
-Use Bun, SQLite and a persistent Fly volume. See [Hello World](../../helloworld-fly/) for the server and deployment pattern.
+Use Bun, SQLite and a persistent Fly volume. See [Hello World](../../helloworld-fly/README.md) for the server and deployment pattern.
 
 ## Setup
 
@@ -13,7 +13,7 @@ Use Bun, SQLite and a persistent Fly volume. See [Hello World](../../helloworld-
 
 ## Deploy
 
-Run from `apps/marketbites-reference/`:
+Run from `apps/marketbites/`:
 
 ```sh
 fly auth login

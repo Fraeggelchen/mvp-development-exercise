@@ -10,7 +10,7 @@ npm test                    # Node.js 22.13+
 
 ## Deploy
 
-Run from this directory. Infrastructure is defined in `.railway/railway.ts`.
+Run from this directory. Infrastructure is defined in `.railway/railway.ts`; see the [configuration guide](.railway/README.md).
 
 ```sh
 railway login

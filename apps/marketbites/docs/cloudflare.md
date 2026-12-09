@@ -1,6 +1,6 @@
 # Deploy MarketBites to Cloudflare
 
-Use Cloudflare's `cf` CLI and SQLite-backed Durable Objects. See [Hello World](../../helloworld-durable-objects/) for the configuration pattern.
+Use Cloudflare's `cf` CLI and SQLite-backed Durable Objects. See [Hello World](../../helloworld-durable-objects/README.md) for the configuration pattern.
 
 ## Setup
 
@@ -11,7 +11,7 @@ Use Cloudflare's `cf` CLI and SQLite-backed Durable Objects. See [Hello World](.
 
 ## Deploy
 
-Run from `apps/marketbites-reference/`:
+Run from `apps/marketbites/`:
 
 ```sh
 npm ci

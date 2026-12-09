@@ -2,7 +2,7 @@
 
 A food-and-drink market review app branded **MarketBites**, the example application for **Building MVPs with AI — Minimal Viable Stack**.
 
-The intended exercise generalizes `/Users/mdl/workspace/applet-one/internal-examples/bonner-gluehwein` to food-and-drink stands at any market—not just Glühwein. See [the application concept and scope](specs/market-reviews.md).
+The intended exercise generalizes `/Users/mdl/workspace/applet-one/internal-examples/bonner-gluehwein` to food-and-drink stands at any market—not just Glühwein. See [the application concept and scope](specs/marketbites.md).
 
 ## Repository layout
 
@@ -12,7 +12,7 @@ apps/
   helloworld-fly/            # Bun + persistent-volume SQLite
   helloworld-applet/         # Applet.one managed SQLite
   helloworld-durable-objects/ # Cloudflare Durable Object SQLite
-  marketbites-reference/     # Existing full app, Applet.one deployment and app-specific docs
+  marketbites/               # Existing full app, Applet.one deployment and app-specific docs
 specs/                    # Exercise requirements and application concept
 README.md                 # Course overview
 ```
@@ -21,7 +21,7 @@ Each app is self-contained, with its own dependencies, build/test commands and d
 
 ## Hello World counters
 
-Choose one: [Railway](apps/helloworld-railway/), [Fly.io](apps/helloworld-fly/), [Applet.one](apps/helloworld-applet/) or [Cloudflare Durable Objects](apps/helloworld-durable-objects/). Each app's README has local and deployment commands.
+Choose one: [Railway](apps/helloworld-railway/README.md), [Fly.io](apps/helloworld-fly/README.md), [Applet.one](apps/helloworld-applet/README.md) or [Cloudflare Durable Objects](apps/helloworld-durable-objects/README.md). Each app's README has local and deployment commands.
 
 All four use the same UI and API: `GET /api/counter` and `POST /api/counter/increment`. The counter is shared, initialized only once and incremented atomically in SQLite. No accounts, cookies or separate database service. Cross-origin browser writes are rejected; a per-instance 120-writes/minute limit provides basic demo protection, not production-grade abuse prevention.
 
@@ -35,14 +35,14 @@ This repository now includes a copy of the original Bonn Glühwein app, deployed
 
 The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The separate Hello World apps cover all four deployment targets; this full reference app remains Applet.one-only.
 
-The app lives in [`apps/marketbites-reference/`](apps/marketbites-reference/). Its [README](apps/marketbites-reference/README.md) covers running, testing and deploying a workshop copy. Imported asset permissions and copied operator/legal notices still need review before publishing your own copy.
+The app lives in [`apps/marketbites/`](apps/marketbites/). Its [README](apps/marketbites/README.md) covers running, testing and deploying a workshop copy. Imported asset permissions and copied operator/legal notices still need review before publishing your own copy.
 
 ### Run and deploy
 
 Requires Node.js 22.13+ and Applet CLI (validated here with 0.4.7).
 
 ```sh
-cd apps/marketbites-reference
+cd apps/marketbites
 npm ci
 npm run dev
 # http://127.0.0.1:8787

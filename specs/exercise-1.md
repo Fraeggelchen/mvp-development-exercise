@@ -2,7 +2,7 @@
 
 **Baseline:** 30 minutes, hands-on. Use a coding agent to build and deploy a database-backed Hello World, then extend that foundation into a food-and-drink market review app.
 
-See [the application concept and reference](market-reviews.md) for how this generalizes `bonner-gluehwein` beyond Glühwein.
+See [the application concept and reference](marketbites.md) for how this generalizes `bonner-gluehwein` beyond Glühwein.
 
 ## Learning goal
 

@@ -2,7 +2,7 @@
 
 **Baseline:** 30 minutes: 25 minutes of implementation and verification, followed by 5 minutes of reflection. Extend Exercise 1 using prepared reusable components.
 
-**Domain update:** MarketBites replaces HorseMatch. The candidate workflow below is a proposal for the new domain, not a finalized replacement feature checklist. See [the application concept](market-reviews.md).
+**Domain update:** MarketBites replaces HorseMatch. The candidate workflow below is a proposal for the new domain, not a finalized replacement feature checklist. See [the application concept](marketbites.md).
 
 ## Learning goal
 
