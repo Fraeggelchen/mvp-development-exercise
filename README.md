@@ -4,23 +4,33 @@ A food-and-drink market review app branded **MarketBites**, the example applicat
 
 The intended exercise generalizes `/Users/mdl/workspace/applet-one/internal-examples/bonner-gluehwein` to food-and-drink stands at any market—not just Glühwein. See [the application concept and scope](specs/market-reviews.md).
 
+## Repository layout
+
+```text
+apps/
+  marketbites-reference/   # Existing full app, Applet.one deployment and app-specific docs
+specs/                    # Exercise requirements and application concept
+README.md                 # Course overview
+```
+
+Each app is self-contained, with its own dependencies, build/test commands and deployment configuration. Run application commands from its directory. Hello World variants and the simplified exercise apps are not implemented yet.
+
 ## First deployed version: original app baseline
 
-**Live:** https://market-stands.applet.works
+**Live:** https://market-bites.applet.works
 
 This repository now includes a copy of the original Bonn Glühwein app, deployed separately through Applet.one as `market-reviews-exercise` in workspace `demo`. The original application and its live database are untouched. No original runtime state, credentials or Git history were copied.
 
 The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The counter and other deployment targets are not implemented yet.
 
-The npm package is named `marketbites`. The hosting identifier remains `market-reviews-exercise` in `wrangler.jsonc` to update the existing deployment rather than create a separate app. The legacy `wine` API/database field and `bg_visitor` cookie remain unchanged for compatibility with existing ratings and browser sessions; the UI labels that dimension “Geschmack”.
-
-The original implementation documentation is preserved in [docs/original-app-readme.md](docs/original-app-readme.md). Imported asset permissions and copied operator/legal notices still need review for this new deployment; no new permissions or legal review are implied by copying the app.
+The app lives in [`apps/marketbites-reference/`](apps/marketbites-reference/). Its [README](apps/marketbites-reference/README.md) covers deployment identity, persistence and validation. The original implementation documentation is preserved in [its docs folder](apps/marketbites-reference/docs/original-app-readme.md). Imported asset permissions and copied operator/legal notices still need review for this new deployment; no new permissions or legal review are implied by copying the app.
 
 ### Run and deploy
 
 Requires Node.js 22.13+ and Applet CLI (validated here with 0.4.7).
 
 ```sh
+cd apps/marketbites-reference
 npm ci
 npm run dev
 # http://127.0.0.1:8787

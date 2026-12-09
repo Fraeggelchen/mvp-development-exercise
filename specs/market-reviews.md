@@ -18,7 +18,7 @@ Borrow the useful core—discover stands, submit ratings, display persisted summ
 
 ## First implementation baseline
 
-The original app has been copied into this repository and deployed separately at https://market-stands.applet.works (`market-reviews-exercise`, Applet workspace `demo`). It is now branded **MarketBites**, with general food-and-drink labels. It retains the original Bonn stand data and features, including browser voting cookies and editable ratings. This is not yet the simplified implementation below. The hosting identifier remains `market-reviews-exercise` to preserve the existing deployment and database. See the project [README](../README.md) for run/deploy instructions and validation results.
+The original app has been copied into this repository and deployed separately at https://market-bites.applet.works (`market-reviews-exercise`, Applet workspace `demo`). It is now branded **MarketBites**, with general food-and-drink labels. It retains the original Bonn stand data and features, including browser voting cookies and editable ratings. This is not yet the simplified implementation below. The hosting identifier remains `market-reviews-exercise` to preserve the existing deployment and database. The app lives in [`apps/marketbites-reference/`](../apps/marketbites-reference/); see its [README](../apps/marketbites-reference/README.md) for run/deploy instructions and the project [README](../README.md) for validation results.
 
 ## Proposed Exercise 1 scope
 
