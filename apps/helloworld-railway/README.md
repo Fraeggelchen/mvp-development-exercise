@@ -1,16 +1,26 @@
 # Hello World — Railway
 
-Shared SQLite counter; Bun 1.3.11. No dependencies or accounts in the app.
+Shared SQLite counter on one replica with a persistent volume. Requires Bun and the Railway CLI.
 
 ```sh
+npm ci
 bun run dev                 # http://localhost:3000
 npm test                    # Node.js 22.13+
 ```
 
 ## Deploy
 
-1. Create a Railway service from this repository. Set its root directory to `apps/helloworld-railway` and its config file to `/apps/helloworld-railway/railway.json`.
-2. **Before deploying**, attach a persistent volume at `/data`. Set `DATABASE_PATH=/data/counter.sqlite`. Use one replica only.
-3. Deploy and generate a public domain. The Dockerfile supplies Bun and the startup command; Railway supplies `PORT`.
+Run from this directory. Infrastructure is defined in `.railway/railway.ts`.
 
-Increment, refresh, open another browser, then redeploy: the value must remain. Keep the volume and database path unchanged. Local data defaults to `data/counter.sqlite`.
+```sh
+railway login
+railway init --name helloworld-railway-test
+railway config plan
+railway config apply
+railway service link helloworld-railway
+railway variable set DATABASE_PATH=/data/counter.sqlite PORT=3000
+railway up . --path-as-root --ci
+railway domain --port 3000
+```
+
+Apply infrastructure before deploying. Keep one replica and the volume mounted at `/data` to preserve data.

@@ -5,6 +5,7 @@ node_modules/
 generated/
 .applet/
 .wrangler/
+.cloudflare/
 .dev.vars
 .dev.vars.*
 test-results/
