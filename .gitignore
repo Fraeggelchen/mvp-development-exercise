@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.DS_Store
+node_modules/
+generated/
+.applet/
+.wrangler/
+.dev.vars
+.dev.vars.*
+test-results/
+playwright-report/
+screenshots/

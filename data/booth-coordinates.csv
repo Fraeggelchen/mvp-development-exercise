@@ -1,0 +1,18 @@
+stand_number,name,area,latitude,longitude,status,category,google_maps_url
+8,Weihnachtspyramide — Kipp,Friedensplatz,50.73643,7.09785,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73643%2C7.09785
+29,Verpoorten Eierpunsch,Vivatsgasse I,50.73542,7.09840,best_guess,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73542%2C7.09840
+39,Glühwein-Eck — Wolter,Bottlerplatz,50.73464,7.09774,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73464%2C7.09774
+59,Ausschankkarussell — Barth u. Söhne,Vivatsgasse,50.73516,7.09844,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73516%2C7.09844
+65,Kakao-Stadl — Sterzenbach-Schmidt,Vivatsgasse II,50.73472,7.09923,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73472%2C7.09923
+66,Barth und Co. KG,Münsterplatz,50.73460,7.09908,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73460%2C7.09908
+70,Zum Kupferkessel,Münsterplatz,50.73465,7.09945,best_guess,Restauration,https://www.google.com/maps/search/?api=1&query=50.73465%2C7.09945
+77,Neuen-Barth — Glühwein,Münsterplatz,50.73424,7.09982,best_guess,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73424%2C7.09982
+79,Bonner Hüttenzauber — Markmann,Münsterplatz,50.73409,7.10015,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73409%2C7.10015
+88,Midi Gastro Concept — Glühwein,Münsterplatz,50.73431,7.09935,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73431%2C7.09935
+101,von Bergen-Mey,Münsterplatz,50.73407,7.09972,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73407%2C7.09972
+116,Der Bonner Weihnachtsbaum — Markmann,Münsterplatz,50.73437,7.09892,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73437%2C7.09892
+117,Schwarzwaldgrill,Münsterplatz,50.73424,7.09884,best_guess,Restauration,https://www.google.com/maps/search/?api=1&query=50.73424%2C7.09884
+121,Almhütte — Markmann,Münsterplatz,50.73403,7.09937,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73403%2C7.09937
+128,Weihnachtspyramide — Markmann & Söhne,Münsterplatz,50.73377,7.10002,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73377%2C7.10002
+152,Feuerzangenbowle spezial — Barth,Poststraße,50.73350,7.09802,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73350%2C7.09802
+156,Kaminstube Waldhütte — Barth,Remigiusplatz,50.73493,7.10162,visually_checked,Ausschank,https://www.google.com/maps/search/?api=1&query=50.73493%2C7.10162
