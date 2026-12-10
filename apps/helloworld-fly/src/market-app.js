@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { json, sendAsset, isCrossSite, createWriteLimiter } from "./http.js";
-import { page, css, client } from "./market-ui.js";
+import { json, sendAsset, createWriteLimiter, readJsonWrite, tooManyWrites } from "./http.js";
+import { renderPage, css, client } from "./market-ui.js";
 import { standArt } from "./market-art.js";
 
 const ART_PATH = /^\/art\/([a-z0-9-]{1,64})\.svg$/;
@@ -18,25 +18,18 @@ const staticFiles = Object.fromEntries(
 );
 
 // Returns null for paths it does not own, so the site can fall through to the counter.
-export function createMarketApp(store, { now = Date.now, writesPerMinute = 120 } = {}) {
+// pageSlot is the UI slot for optional modules (extra <link>/<script>/markup); core leaves it empty.
+export function createMarketApp(store, { now = Date.now, writesPerMinute = 120, pageSlot = "" } = {}) {
   const allowWrite = createWriteLimiter({ now, writesPerMinute });
   const assets = {
-    "/": [page, "text/html; charset=utf-8"],
+    "/": [renderPage(pageSlot), "text/html; charset=utf-8"],
     "/market.css": [css, "text/css; charset=utf-8"],
     "/market.js": [client, "text/javascript; charset=utf-8"],
   };
 
   async function submitRating(request, url, standId) {
-    if (isCrossSite(request, url)) return json({ error: "Cross-origin writes are not allowed." }, 403);
-    const type = (request.headers.get("Content-Type") ?? "").toLowerCase();
-    if (!type.startsWith("application/json")) return json({ error: "Send the rating as JSON." }, 415);
-    const text = await request.text();
-    if (text.length > MAX_BODY_CHARS) return json({ error: "Request too large." }, 413);
-    let body;
-    try { body = JSON.parse(text); } catch { return json({ error: "Invalid JSON." }, 400); }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return json({ error: "Invalid rating." }, 400);
-    }
+    const { body, response } = await readJsonWrite(request, url, { maxChars: MAX_BODY_CHARS });
+    if (response) return response;
     const { score, submissionId } = body;
     if (!Number.isInteger(score) || score < 1 || score > 5) {
       return json({ error: "Choose a whole number of stars from 1 to 5." }, 400);
@@ -45,9 +38,7 @@ export function createMarketApp(store, { now = Date.now, writesPerMinute = 120 }
       return json({ error: "Missing or invalid submission ID." }, 400);
     }
     if (!STAND_ID.test(standId)) return json({ error: "Unknown stand." }, 404);
-    if (!allowWrite()) {
-      return json({ error: "Too many ratings right now. Try again shortly." }, 429, { "Retry-After": "60" });
-    }
+    if (!allowWrite()) return tooManyWrites("ratings");
     const result = store.rate(standId, score, submissionId);
     switch (result.status) {
       case "unknown-stand": return json({ error: "Unknown stand." }, 404);

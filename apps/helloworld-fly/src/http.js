@@ -32,3 +32,23 @@ export function createWriteLimiter({ now = Date.now, writesPerMinute = 120 } = {
     return true;
   };
 }
+
+// Shared protections for every public JSON write (ratings, feedback, events):
+// same-origin only, JSON content type, bounded size, a plain object body.
+// Returns { body } or { response } with the error to send.
+export async function readJsonWrite(request, url, { maxChars = 1024 } = {}) {
+  if (isCrossSite(request, url)) return { response: json({ error: "Cross-origin writes are not allowed." }, 403) };
+  const type = (request.headers.get("Content-Type") ?? "").toLowerCase();
+  if (!type.startsWith("application/json")) return { response: json({ error: "Send the data as JSON." }, 415) };
+  const text = await request.text();
+  if (text.length > maxChars) return { response: json({ error: "Request too large." }, 413) };
+  let body;
+  try { body = JSON.parse(text); } catch { return { response: json({ error: "Invalid JSON." }, 400) }; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { response: json({ error: "Invalid request body." }, 400) };
+  }
+  return { body };
+}
+
+export const tooManyWrites = (what) =>
+  json({ error: `Too many ${what} right now. Try again shortly.` }, 429, { "Retry-After": "60" });

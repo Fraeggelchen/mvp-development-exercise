@@ -39,7 +39,9 @@ const summaryColumns = `s.id, s.name, s.description, s.location, s.category,
   FROM stands s LEFT JOIN ratings r ON r.stand_id = s.id`;
 
 // Works with both bun:sqlite (server) and node:sqlite (tests).
-export function createMarketStore(db, stands = seedStands) {
+// onRatingCreated runs synchronously inside the rating transaction, only for a new rating;
+// if it throws, the rating is rolled back too. Core leaves it as a no-op.
+export function createMarketStore(db, { stands = seedStands, onRatingCreated = () => {} } = {}) {
   db.exec("PRAGMA foreign_keys = ON");
   db.exec(marketSchema);
   const seed = db.prepare(`INSERT INTO stands (id, name, description, location, category)
@@ -60,8 +62,17 @@ export function createMarketStore(db, stands = seedStands) {
     // UNIQUE constraint keeps that true even if two retries arrive together.
     rate(standId, score, submissionId) {
       if (!getStand(standId)) return { status: "unknown-stand" };
-      if (insert.run(submissionId, standId, score).changes === 1) {
-        return { status: "created", stand: getStand(standId) };
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        if (insert.run(submissionId, standId, score).changes === 1) {
+          onRatingCreated(standId);
+          db.exec("COMMIT");
+          return { status: "created", stand: getStand(standId) };
+        }
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
       }
       const existing = bySubmission.get(submissionId);
       if (existing.stand_id !== standId || existing.score !== score) return { status: "conflict" };

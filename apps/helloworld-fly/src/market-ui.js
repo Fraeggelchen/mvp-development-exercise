@@ -4,7 +4,7 @@ const stars = [1, 2, 3, 4, 5].map((n) => `
         <input type="radio" name="score" id="score-${n}" value="${n}">
         <label for="score-${n}" title="${n} star${n === 1 ? "" : "s"}">${n} ★</label>`).join("");
 
-export const page = `<!doctype html>
+export const renderPage = (slot = "") => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -47,7 +47,7 @@ export const page = `<!doctype html>
     </form>
     <noscript>MarketBites needs JavaScript.</noscript>
     <footer><a href="/counter">Hello World counter</a></footer>
-  </main>
+  </main>${slot}
 </body>
 </html>`;
 
@@ -226,9 +226,15 @@ function setStatus(text, isError = false) {
   status.textContent = text;
   status.classList.toggle('error', isError);
 }
-function showDetails() {
+// Integration points for optional modules: plain DOM events, ignored when nobody listens.
+function signal(name, detail) {
+  document.dispatchEvent(new CustomEvent('marketbites:' + name, { detail }));
+}
+// userAction: a visitor chose this stand (a view); false for rerenders after loading.
+function showDetails(userAction = false) {
   const stand = standsById.get(select.value);
   details.textContent = stand ? stand.location + ' — ' + stand.description : '';
+  if (stand && userAction) signal('stand-details-shown', { standId: stand.id });
 }
 function showSummary(stand) {
   const node = summaries.get(stand.id);
@@ -254,7 +260,7 @@ function card(stand) {
   choose.type = 'button';
   choose.addEventListener('click', () => {
     select.value = stand.id;
-    showDetails();
+    showDetails(true);
     form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     form.querySelector('input[name=score]').focus({ preventScroll: true });
   });
@@ -283,7 +289,7 @@ async function load() {
     reload.hidden = false;
   }
 }
-select.addEventListener('change', showDetails);
+select.addEventListener('change', () => showDetails(true));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const standId = select.value;
@@ -308,6 +314,7 @@ form.addEventListener('submit', async (event) => {
     standsById.set(data.stand.id, data.stand);
     form.elements.score.forEach((input) => { input.checked = false; });
     setStatus('Thanks! Your rating for ' + data.stand.name + ' is saved.');
+    signal('rating-saved', { standId: data.stand.id });
   } catch {
     setStatus('Could not confirm your rating. Press Submit again to retry; it will not be counted twice.', true);
   } finally {

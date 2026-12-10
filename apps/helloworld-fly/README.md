@@ -23,6 +23,35 @@ A new rating returns `201`. Retrying with the same `submissionId` and payload re
 
 Schema creation and seeding are idempotent (`IF NOT EXISTS`, `ON CONFLICT DO NOTHING`), so a database from Stage 1 is extended without losing data.
 
+## Learning variant
+
+The same package and product, composed with two modules (see `specs/mvp-learning.md`):
+
+- **Feedback** (`src/modules/feedback*.js`): floating “Feedback” button, “Hilft dir das?” Yes/No plus optional comment (max. 500 characters). Opens automatically once per page load after a rating is saved.
+- **Learning** (`src/modules/learning*.js`): `stand_viewed` (a visitor chose a stand) and `rating_created` (written inside the rating transaction) events, and a public dashboard at `/learning`.
+
+| | Core | Learning |
+| --- | --- | --- |
+| Entry point | `src/server.js` → `src/site.js` | `src/server-learning.js` → `src/learning-site.js` |
+| Local | `bun run dev:core` | `bun run dev:learning` |
+| Fly app | `fly.toml` | `deployments/learning/fly.toml` |
+
+Core never imports the modules; its integration points (browser events `marketbites:stand-details-shown` / `marketbites:rating-saved`, the `onRatingCreated` callback and the page slot) are no-ops there. No accounts, cookies or personal data: events store only event ID, name, stand ID and server time. Counts are actions, not people.
+
+| Method | Path | Learning only |
+| --- | --- | --- |
+| POST | `/api/events` | `{ "id": "<uuid>", "name": "stand_viewed", "standId": "…" }` |
+| POST | `/api/feedback` | `{ "answer": "yes" \| "no", "text": "…" }` |
+| GET | `/api/learning` | Dashboard data |
+
+Deploy the learning app separately, with its own volume and database:
+
+```sh
+fly apps create helloworld-counter-sandra-2026-learning
+fly volumes create learning_data --app helloworld-counter-sandra-2026-learning --region fra --size 1
+fly deploy -c deployments/learning/fly.toml --ha=false
+```
+
 ## Deploy
 
 Choose a unique app name and set it in `fly.toml`.

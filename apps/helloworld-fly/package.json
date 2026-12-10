@@ -4,8 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/server.js",
+    "dev:core": "bun --watch src/server.js",
+    "dev:learning": "DATABASE_PATH=./data/learning.sqlite bun --watch src/server-learning.js",
     "start": "bun src/server.js",
+    "start:learning": "bun src/server-learning.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=22.13", "bun": ">=1.3.0" }
+  "engines": {
+    "node": ">=22.13",
+    "bun": ">=1.3.0"
+  }
 }
