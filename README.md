@@ -13,7 +13,9 @@ The goal is not just working software, but learning whether the product is usefu
 
 ## MarketBites reference app
 
-**Live:** https://market-bites.applet.works
+**Live core:** https://market-bites.applet.works
+
+**Live learning:** https://market-bites-learning.applet.works — [dashboard](https://market-bites-learning.applet.works/learning)
 
 **MarketBites** helps visitors explore 17 food-and-drink stands in Bonn through maps, photos, favorites, taste and atmosphere ratings, and price reports. Visitors can rate stands without an account and update their ratings using a browser cookie.
 

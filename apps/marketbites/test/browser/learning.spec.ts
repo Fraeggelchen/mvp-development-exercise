@@ -23,7 +23,7 @@ test("feedback retries preserve input and public dashboard renders text safely",
   await expect(page.getByRole("textbox", { name: /Kommentar/ })).toHaveValue(comment);
   await page.getByRole("button", { name: "Feedback senden" }).click();
   await expect(page.getByRole("status")).toContainText("Danke");
-  await page.getByRole("link", { name: "Learning-Dashboard öffnen" }).click();
+  await page.goto("/learning");
   await expect(page.getByRole("heading", { name: "Learning-Dashboard" })).toBeVisible();
   await expect(page.getByRole("cell", { name: comment, exact: true })).toBeVisible();
   await expect(page.locator("main img")).toHaveCount(0);

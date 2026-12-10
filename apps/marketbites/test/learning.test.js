@@ -116,6 +116,21 @@ test("module public writes reuse origin, size, content type and rate protections
   } finally { app.db.close(); }
 });
 
+test("existing demo labels are migrated in storage without changing counts or timestamps", () => {
+  const app = setup();
+  try {
+    app.state.feedback.submit({ answer: "yes", text: "[DEMO — erfunden] Ein Beispiel." });
+    app.state.feedback.submit({ answer: "no", text: "Unveränderter Kommentar." });
+    const before = app.db.prepare("SELECT * FROM feedback ORDER BY id").all();
+    new AppletState(app.ctx);
+    new AppletState(app.ctx); // Repeated initialization must be harmless.
+    const after = app.db.prepare("SELECT * FROM feedback ORDER BY id").all();
+    assert.deepEqual(after.map((row) => ({ ...row })), before.map((row) => ({
+      ...row, text: row.text.replace(/^\[DEMO — erfunden\]/, "[demo]"),
+    })));
+  } finally { app.db.close(); }
+});
+
 test("feedback works independently and learning reporting can omit feedback", () => {
   const db = new DatabaseSync(":memory:");
   try {

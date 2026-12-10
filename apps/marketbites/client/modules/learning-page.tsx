@@ -29,7 +29,6 @@ export function LearningPage() {
     <h1>Learning-Dashboard</h1>
     <p>Öffentliche Workshop-Demo. Bitte nur Demo-Daten verwenden.</p>
     <p>Counts are actions, not unique visitors. Workshop activity is demo data.</p>
-    <p>Aufrufe und Bewertungen allein beweisen nicht, dass die App hilfreich ist.</p>
     <button class="button secondary" onClick={() => setRetry((n) => n + 1)}>Aktualisieren</button>
     {error ? <p role="alert">{error} Bitte erneut aktualisieren.</p> : !data ?
       <p role="status">Wird geladen …</p> : <>

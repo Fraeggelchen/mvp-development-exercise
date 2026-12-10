@@ -35,14 +35,11 @@ export function FeedbackPrompt() {
         <label class="feedback-text">Kommentar (optional, maximal 500 Zeichen)
           <textarea maxLength={500} value={text} onInput={(event) => setText(event.currentTarget.value)} />
         </label>
-        <p>Demo: Dein Feedback ist im <a href="/learning">Learning-Dashboard</a> öffentlich sichtbar.
-          Bitte keine persönlichen oder sensiblen Informationen eingeben.</p>
         <button class="button primary" type="submit" disabled={!answer || sending}>
           {sending ? "Wird gesendet …" : "Feedback senden"}
         </button>
       </fieldset>
       {error && <p role="alert">{error} Bitte erneut senden.</p>}
     </form>}
-    <a href="/learning">Learning-Dashboard öffnen</a>
   </section>;
 }

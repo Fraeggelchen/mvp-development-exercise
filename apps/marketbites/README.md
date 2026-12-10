@@ -16,7 +16,7 @@ Restart the dev command after frontend changes.
 
 ## Core and learning variants
 
-Both variants share one package, lockfile, product implementation and Applet.one configuration:
+Both variants share one package, lockfile and product implementation, with separate Applet.one deployment configurations:
 
 | | MarketBites Core (default) | MarketBites with Learning |
 | --- | --- | --- |
@@ -36,7 +36,15 @@ The dashboard requires no login. Feedback is publicly visible: use demo data onl
 
 `npm run build`, `npm run dev` and `npm run deploy` default to core. `npm test` builds and runs the API suite against both variants sequentially. Builds share the ignored `generated/` directory, so run one variant at a time; the last build determines what Applet.one serves. Both variants are typechecked by `npm run typecheck`. Browser tests default to core; run `TEST_VARIANT=learning npm run test:browser` for the learning variant. Stop any dev server on the test port first so the suite can start the requested variant.
 
-To upgrade a core deployment to learning, run `npm run deploy:learning` with the same deployment identity. Keep the existing binding, class and object name unchanged to preserve ratings. Separate side-by-side deployments are optional.
+The reference deployments have separate app identities and databases:
+
+- **Core:** https://market-bites.applet.works — configuration in the app root.
+- **Learning:** https://market-bites-learning.applet.works — configuration in `deployments/learning/`.
+- **Dashboard:** https://market-bites-learning.applet.works/learning
+
+`deploy:learning` builds the learning variant and stages its bundled Worker inside the learning deployment directory before publishing. It explicitly selects that project directory because the CLI otherwise prefers npm's original working directory. It does not update the core deployment or copy its ratings.
+
+To upgrade a core deployment in place instead, build learning and publish it using that deployment's configuration (`npm run build:learning && applet deploy` from the app root). Keep the app identity, binding, class and object name unchanged to preserve ratings.
 
 ### Module integration points
 
@@ -58,7 +66,7 @@ npm run test:browser
 
 ## Deploy to Applet.one
 
-Choose your own app name in `wrangler.jsonc` and workspace in `applet.jsonc` before deploying a workshop copy.
+Choose your own app name in `wrangler.jsonc` and workspace in `applet.jsonc` before deploying a workshop copy. For a separate learning copy, also update the configuration files under `deployments/learning/`.
 
 ```sh
 applet login

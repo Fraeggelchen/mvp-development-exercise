@@ -3,6 +3,12 @@ export function createFeedback({ sql, fail }) {
   sql.exec(`CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY, answer TEXT NOT NULL CHECK(answer IN ('yes','no')),
     text TEXT NOT NULL CHECK(length(text) <= 500), created_at INTEGER NOT NULL)`);
+  // Idempotent data migration for the previously seeded workshop comments.
+  const oldDemoLabel = "[DEMO — erfunden]";
+  sql.exec(
+    "UPDATE feedback SET text = ? || substr(text, length(?) + 1) WHERE substr(text, 1, length(?)) = ?",
+    "[demo]", oldDemoLabel, oldDemoLabel, oldDemoLabel,
+  );
   return {
     submit({ answer, text = "" }) {
       if (!["yes", "no"].includes(answer) || typeof text !== "string" || text.length > 500)
