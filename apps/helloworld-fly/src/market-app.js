@@ -1,6 +1,8 @@
 import { json, sendAsset, isCrossSite, createWriteLimiter } from "./http.js";
 import { page, css, client } from "./market-ui.js";
+import { standArt } from "./market-art.js";
 
+const ART_PATH = /^\/art\/([a-z0-9-]{1,64})\.svg$/;
 const RATING_PATH = /^\/api\/stands\/([^/]+)\/ratings$/;
 const STAND_ID = /^[a-z0-9-]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -49,7 +51,9 @@ export function createMarketApp(store, { now = Date.now, writesPerMinute = 120 }
   return async function fetch(request) {
     const url = new URL(request.url);
     const path = url.pathname;
-    const asset = Object.hasOwn(assets, path) ? assets[path] : null;
+    const art = path.match(ART_PATH);
+    const asset = Object.hasOwn(assets, path) ? assets[path] :
+      art && Object.hasOwn(standArt, art[1]) ? [standArt[art[1]], "image/svg+xml"] : null;
     const rating = path.match(RATING_PATH);
     const allowed = asset ? "GET, HEAD" : path === "/api/stands" ? "GET" : rating ? "POST" : null;
     if (!allowed) return null;

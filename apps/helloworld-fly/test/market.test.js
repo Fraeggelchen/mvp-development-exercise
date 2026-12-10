@@ -166,3 +166,18 @@ test("does not leak internal errors", async (t) => {
   assert.equal(response.status, 500);
   assert.doesNotMatch(await response.text(), /secret/);
 });
+
+test("serves one SVG illustration per seeded stand plus a fallback, nothing else", async (t) => {
+  const { app } = setup(t);
+  for (const id of [...seedStands.map((s) => s.id), "default"]) {
+    const response = await request(app, `/art/${id}.svg`);
+    assert.equal(response.status, 200, id);
+    assert.equal(response.headers.get("content-type"), "image/svg+xml");
+    assert.match(await response.text(), /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  }
+  for (const path of ["/art/unknown.svg", "/art/%2e%2e%2fmarket.js", "/art/constructor.svg", "/art/__proto__.svg"]) {
+    assert.equal((await request(app, path)).status, 404, path);
+  }
+  assert.equal((await request(app, "/art/default.svg", { method: "POST" })).status, 405);
+  assert.match((await request(app, "/")).headers.get("content-security-policy"), /img-src 'self'/);
+});
