@@ -7,12 +7,18 @@
     "build": "npm run build:core",
     "build:core": "node scripts/build.mjs core",
     "build:learning": "node scripts/build.mjs learning",
-    "dev": "npm run dev:core --",
-    "dev:core": "npm run build:core && applet dev",
-    "dev:learning": "npm run build:learning && applet dev",
-    "deploy": "npm run deploy:core",
-    "deploy:core": "npm run build:core && applet deploy",
-    "deploy:learning": "npm run build:learning && node scripts/deploy-learning.mjs",
+    "dev:applet": "npm run dev:applet:core --",
+    "dev:applet:core": "npm run build:core && applet dev",
+    "dev:applet:learning": "npm run build:learning && applet dev",
+    "deploy:applet": "npm run deploy:applet:core --",
+    "deploy:applet:core": "npm run build:core && applet deploy",
+    "deploy:applet:learning": "npm run build:learning && node scripts/deploy-learning.mjs",
+    "dev:cloudflare": "npm run dev:cloudflare:core --",
+    "dev:cloudflare:core": "npm run build:core && wrangler dev --config wrangler.cloudflare.jsonc",
+    "dev:cloudflare:learning": "npm run build:learning && wrangler dev --config wrangler.cloudflare.jsonc",
+    "deploy:cloudflare": "npm run deploy:cloudflare:core --",
+    "deploy:cloudflare:core": "npm run build:core && wrangler deploy --config wrangler.cloudflare.jsonc",
+    "deploy:cloudflare:learning": "npm run build:learning && wrangler deploy --config wrangler.cloudflare.jsonc",
     "test": "npm run test:core && npm run test:learning",
     "test:core": "npm run build:core && node --test test/*.test.js",
     "test:learning": "npm run build:learning && node --test test/*.test.js",
@@ -29,6 +35,7 @@
     "@types/leaflet": "^1.9.22",
     "esbuild": "^0.25.12",
     "sharp": "^0.35.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.172.1"
   }
 }
