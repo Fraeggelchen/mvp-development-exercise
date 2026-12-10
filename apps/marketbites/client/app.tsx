@@ -162,8 +162,13 @@ function CoverPhoto({ stand }: { stand: Stand }) {
   return (
     <span class="cover-photo">
       <img
-        src="/assets/stand-placeholder.svg"
-        alt={`Bild folgt: ${stand.name}`}
+        src={stand.thumbnail || "/assets/stand-placeholder.svg"}
+        alt={stand.thumbnail ? `Foto von ${stand.name}` : `Bild folgt: ${stand.name}`}
+        onError={(event) => {
+          const image = event.currentTarget;
+          if (image.getAttribute("src") !== "/assets/stand-placeholder.svg")
+            image.src = "/assets/stand-placeholder.svg";
+        }}
         width="480"
         height="320"
         loading="lazy"
@@ -651,8 +656,8 @@ function Details({
                       <figure key={image.url} class="gallery-slide">
                         {index <= active + 1 && index >= active - 1 ? (
                           <img
-                            src="/assets/stand-placeholder.svg"
-                            alt={`Bild folgt: ${detail.name}`}
+                            src={image.url}
+                            alt={image.alt}
                             loading={index === 0 ? "eager" : "lazy"}
                             decoding="async"
                             width="1000"

@@ -56,7 +56,13 @@ test("mobile-ready browsing, progressive gallery, favorites and real voting", as
   expect(
     imageRequests.every((url) => covers.has(new URL(url).pathname)),
   ).toBeTruthy();
+  expect(imageRequests.length).toBeGreaterThan(0);
   expect(imageRequests.length).toBeLessThan(17);
+  const firstCover = page.locator(".stand-card .cover-photo img").first();
+  await expect(firstCover).toHaveAttribute("src", /^\/media\/.+\.webp$/);
+  await expect.poll(() => firstCover.evaluate((image: HTMLImageElement) =>
+    image.complete && image.naturalWidth > 0,
+  )).toBeTruthy();
   await page.getByRole("searchbox").fill("Almhütte");
   await expect(page.locator(".stand-card")).toHaveCount(1);
   await page
@@ -75,6 +81,11 @@ test("mobile-ready browsing, progressive gallery, favorites and real voting", as
     page.getByRole("heading", { name: "Almhütte Markmann", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".gallery-slide")).toHaveCount(7);
+  const firstGalleryImage = page.locator(".gallery img").first();
+  await expect(firstGalleryImage).toHaveAttribute("src", /^\/media\/.+\.webp$/);
+  await expect.poll(() => firstGalleryImage.evaluate((image: HTMLImageElement) =>
+    image.complete && image.naturalWidth > 0,
+  )).toBeTruthy();
   expect(await page.locator(".gallery img").count()).toBeLessThanOrEqual(2);
   await page.getByRole("button", { name: "Nächstes Bild" }).click();
   await expect(page.locator(".gallery-controls")).toContainText("2 / 7");
