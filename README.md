@@ -12,7 +12,7 @@ apps/
   helloworld-fly/            # Bun + persistent-volume SQLite
   helloworld-applet/         # Applet.one managed SQLite
   helloworld-durable-objects/ # Cloudflare Durable Object SQLite
-  marketbites/               # Existing full app, Applet.one deployment and app-specific docs
+  marketbites/               # Shared app with core/learning variants, Applet.one deployment and docs
 specs/                    # Exercise requirements and application concept
 README.md                 # Course overview
 ```
@@ -33,9 +33,9 @@ Validation: 24 API/storage tests passed; all four actual local runtimes passed b
 
 This repository now includes a copy of the original Bonn Glühwein app, deployed separately through Applet.one as `market-reviews-exercise` in workspace `demo`. The original application and its live database are untouched. No original runtime state, credentials or Git history were copied.
 
-The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The separate Hello World apps cover all four deployment targets; this full reference app remains Applet.one-only.
+The app is branded **MarketBites**, with food-and-drink wording throughout the interface and legal-page headers. It retains the original 17 Bonn stands, imported images, taste/atmosphere ratings, price reports, browser voting cookies, maps, favorites and galleries. It is **not yet the simplified exercise implementation** described below. The separate Hello World apps cover all four deployment targets; this reference app remains Applet.one-only.
 
-The app lives in [`apps/marketbites/`](apps/marketbites/). Its [README](apps/marketbites/README.md) covers running, testing and deploying a workshop copy. Imported asset permissions and copied operator/legal notices still need review before publishing your own copy.
+The app lives in [`apps/marketbites/`](apps/marketbites/). Its [README](apps/marketbites/README.md) covers running, testing and deploying a workshop copy, including the **core** (MarketBites Core) and **learning** (MarketBites with Learning) variants. The variant wiring is implemented; feedback and learning features are not yet implemented. Imported asset permissions and copied operator/legal notices still need review before publishing your own copy.
 
 ### Run and deploy
 
@@ -65,6 +65,7 @@ Validation: type checking, 16 API tests and 15 browser tests passed. The copied 
 
 - [Exercise 1: deploy Hello World, then MarketBites Basic](specs/exercise-1.md)
 - [Exercise 2: complete and evaluate the MVP](specs/exercise-2.md)
+- [MVP learning features: feedback, events and dashboard](specs/mvp-learning.md)
 
 An MVP is a minimal product used to test a meaningful hypothesis with its intended audience. Exercise 1 teaches how to build a deployed, persistent application; Exercise 2 connects a proposed workflow and its instrumentation to a learning goal. Completing the software alone does not validate the hypothesis.
 

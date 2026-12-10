@@ -10,18 +10,18 @@ Do visitors find MarketBites useful when choosing a food or drink stand?
 
 Track browsing and contributions, then ask visitors directly. Activity alone does not prove usefulness. Before running a real experiment, define the intended audience, measurement period and evidence that would change the product decision. Workshop activity is demo data, not validation of customer demand.
 
-## Core and full versions
+## Core and learning versions
 
 Provide two explicit compositions within `apps/marketbites/`:
 
-- **Core:** the existing browsing and rating product, without feedback, event tracking or the learning dashboard.
-- **Full (MVP-enabled):** the same product plus the feedback and learning modules. “MVP-enabled” means equipped to collect and inspect evidence, not a validated MVP.
+- **Core (MarketBites Core):** the existing browsing and rating product, without feedback, event tracking or the learning dashboard.
+- **Learning (MarketBites with Learning):** the same product plus the feedback and learning modules. This variant is equipped to collect and inspect evidence; instrumentation alone does not make it a validated MVP.
 
 Share the product implementation rather than copying the app. Keeping or removing existing maps, galleries and favorites is a separate scope decision; core does not automatically mean a stripped-down workshop app.
 
-Select server and client entry points at build time, with commands such as `dev:core`, `dev:full`, `build:core` and `build:full`. Do not scatter runtime `mvpEnabled` checks throughout product code. A core build must not mount module routes or UI, initialize module tables, or record learning events.
+Select server and client entry points at build time, with commands such as `dev:core`, `dev:learning`, `build:core` and `build:learning`. Do not scatter runtime `mvpEnabled` checks throughout product code. A core build must not mount module routes or UI, initialize module tables, or record learning events.
 
-Build and deploy either variant. Upgrading an existing core deployment to full must preserve ratings. Separate side-by-side deployments are optional, not part of the exercise requirements. In a full deployment, core and modules share one database—not separate services.
+Build and deploy either variant. Upgrading an existing core deployment to learning must preserve ratings. Separate side-by-side deployments are optional, not part of the exercise requirements. In a learning deployment, core and modules share one database—not separate services.
 
 ### Dependency and readability guardrails
 
@@ -46,7 +46,7 @@ Suggested layout:
 apps/marketbites/
   src/
     core.js                  # core server composition
-    full.js                  # core + feedback + learning composition
+    learning.js              # core + feedback + learning composition
     core/
       app.js                 # shared product behavior and protections
     modules/
@@ -54,7 +54,7 @@ apps/marketbites/
       learning.js
   client/
     core.tsx                 # core client composition
-    full.tsx                 # product + tracking, feedback and dashboard
+    learning.tsx             # product + tracking, feedback and dashboard
     core/
       app.tsx                # shared product UI
     modules/
@@ -62,9 +62,9 @@ apps/marketbites/
       learning-page.tsx
 ```
 
-Treat this layout as illustrative, not a requirement to split every function into its own file. Keep entry points short enough that readers can see what full adds without inspecting all module internals.
+Treat this layout as illustrative, not a requirement to split every function into its own file. Keep entry points short enough that readers can see what the learning variant adds without inspecting all module internals.
 
-Use small functions or objects with explicit dependencies. Product code must not import feedback or learning. Expose only the named integration points needed here: a detail-open callback, a rating-creation callback and a place to mount the feedback UI. Core uses no-op defaults; full supplies the module implementations. The rating-creation callback must run synchronously inside the rating transaction, not in the background after commit.
+Use small functions or objects with explicit dependencies. Product code must not import feedback or learning. Expose only the named integration points needed here: a detail-open callback, a rating-creation callback and a place to mount the feedback UI. Core uses no-op defaults; the learning composition supplies the module implementations. The rating-creation callback must run synchronously inside the rating transaction, not in the background after commit.
 
 No generic event bus, module loader or independent module deployment is required.
 
@@ -131,11 +131,11 @@ The page and its data endpoints require no login. Clearly state that submitted f
 
 ## Prepared components and participant work
 
-Prepare the shared product extraction, core/full entry points, build selection, module internals, schema upgrades and a known-good checkpoint before the exercise. This structural preparation is not participant work. Verify the build, deployment and transaction behavior on Applet.one; other targets are out of scope.
+Prepare the shared product extraction, core/learning entry points, build selection, module internals, schema upgrades and a known-good checkpoint before the exercise. This structural preparation is not participant work. Verify the build, deployment and transaction behavior on Applet.one; other targets are out of scope.
 
 Participants:
 
-1. Review the learning question, compare the core and full compositions, and inspect the module contracts.
+1. Review the learning question, compare the core and learning compositions, and inspect the module contracts.
 2. Mount the feedback endpoint and prompt using the app's shared protections.
 3. Connect the detail-open signal and transactional rating-creation signal.
 4. Compose the demo dashboard from the two reporting interfaces.
@@ -145,10 +145,10 @@ Keep integration points visible and small. Do not turn the exercise into extract
 
 ## Done when
 
-- Both core and full build and run from the same package and lockfile.
-- Shared browsing and rating checks pass against both versions; full-specific checks verify feedback, tracking and dashboard reporting.
+- Both core and learning build and run from the same package and lockfile.
+- Shared browsing and rating checks pass against both versions; learning-specific checks verify feedback, tracking and dashboard reporting.
 - Core exposes no feedback/event/dashboard routes or UI and creates no module tables or events on a fresh database.
-- Core product code does not import the learning or feedback modules; the full entry points make their integration explicit.
+- Core product code does not import the learning or feedback modules; the learning entry points make their integration explicit.
 - Opening stand details records one view; submitting a new rating records one creation.
 - Rerenders, rating edits and failed submissions do not create extra activity.
 - Retrying the same event does not increase its count.

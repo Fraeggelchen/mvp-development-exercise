@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.TEST_PORT || 8787);
+const variant = process.env.TEST_VARIANT || "core";
+if (!["core", "learning"].includes(variant))
+  throw new Error("TEST_VARIANT must be core or learning");
 export default defineConfig({
   testDir: "./test/browser",
   fullyParallel: false,
@@ -17,9 +20,10 @@ export default defineConfig({
     { name: "mobile-safari", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
-    command: `npm run dev -- --port ${port}`,
+    command: `npm run dev:${variant} -- --port ${port}`,
     url: `http://127.0.0.1:${port}/health`,
-    reuseExistingServer: true,
+    // Always start the requested variant, not a possibly different running build.
+    reuseExistingServer: false,
     timeout: 120000,
   },
 });

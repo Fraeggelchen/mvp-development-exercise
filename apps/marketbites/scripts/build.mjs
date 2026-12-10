@@ -3,6 +3,10 @@ import { createHash } from "node:crypto";
 import { build, transform } from "esbuild";
 import sharp from "sharp";
 
+const variant = process.argv[2] || "core";
+if (!["core", "learning"].includes(variant) || process.argv.length > 3)
+  throw new Error("Usage: node scripts/build.mjs [core|learning]");
+
 await mkdir("generated/media", { recursive: true });
 const imported = JSON.parse(await readFile("data/stands.json", "utf8"));
 // The supplied CSV has no quoted fields; join by stand number, never by name.
@@ -80,7 +84,7 @@ for (const s of imported.stands) {
   });
 }
 await build({
-  entryPoints: ["client/app.tsx"],
+  entryPoints: [`client/${variant}.tsx`],
   outfile: "generated/app.js",
   bundle: true,
   minify: true,
@@ -145,6 +149,12 @@ const mediaBytes = Object.values(media).reduce(
 console.log(
   `Built ${stands.length} stands, ${Object.keys(media).length - 1} optimized images + local font (${(mediaBytes / 1048576).toFixed(2)} MiB); JS ${(Buffer.byteLength(js) / 1024).toFixed(1)} KiB.`,
 );
+// Keep the runtime entry point stable while selecting a composition at build time.
+await writeFile(
+  "generated/server.js",
+  `export { default, AppletState } from "../src/${variant}.js";\n`,
+);
+console.log(`Variant: ${variant}`);
 await build({
   entryPoints: ["src/index.js"],
   outfile: "generated/worker-check.js",

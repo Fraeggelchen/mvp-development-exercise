@@ -1,4 +1,3 @@
-import { render } from "preact";
 import { StandMap, navigationUrl } from "./stand-map";
 import { useEffect, useRef, useState } from "preact/hooks";
 
@@ -781,7 +780,7 @@ function Details({
   );
 }
 
-function App() {
+export function App() {
   const [stands, setStands] = useState<Stand[]>([]),
     [votes, setVotes] = useState<Record<string, Vote>>({}),
     [favorites, setFavorites] = useState(loadFavorites);
@@ -1259,4 +1258,3 @@ function App() {
     </>
   );
 }
-render(<App />, document.getElementById("app")!);

@@ -12,7 +12,26 @@ npm ci
 npm run dev                 # http://127.0.0.1:8787
 ```
 
-Restart `npm run dev` after frontend changes.
+Restart the dev command after frontend changes.
+
+## Core and learning variants
+
+Both variants share one package, lockfile, product implementation and Applet.one configuration:
+
+| | MarketBites Core (default) | MarketBites with Learning |
+| --- | --- | --- |
+| Build | `npm run build:core` | `npm run build:learning` |
+| Develop | `npm run dev:core` | `npm run dev:learning` |
+| Deploy | `npm run deploy:core` | `npm run deploy:learning` |
+| API tests | `npm run test:core` | `npm run test:learning` |
+
+**Currently this is foundation wiring only:** the learning variant behaves like core. Feedback and learning modules are not implemented yet. See [the learning spec](../../specs/mvp-learning.md).
+
+`src/app.js` and `client/app.tsx` contain the shared product. `src/core.js`, `src/learning.js`, `client/core.tsx` and `client/learning.tsx` are explicit composition entry points. The build selects a client entry and writes `generated/server.js`; the stable `src/index.js` forwards its exports for Applet.one. There are no runtime variant flags.
+
+`npm run build`, `npm run dev` and `npm run deploy` default to core. `npm test` builds and runs the API suite against both variants sequentially. Builds share the ignored `generated/` directory, so run one variant at a time; the last build determines what Applet.one serves. Both variants are typechecked by `npm run typecheck`. Browser tests default to core; run `TEST_VARIANT=learning npm run test:browser` for the learning variant. Stop any dev server on the test port first so the suite can start the requested variant.
+
+To upgrade a core deployment to learning, run `npm run deploy:learning` with the same deployment identity. Keep the existing binding, class and object name unchanged to preserve ratings. Separate side-by-side deployments are optional.
 
 ## Test
 
