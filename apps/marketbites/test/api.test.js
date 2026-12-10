@@ -9,6 +9,17 @@ function setup() {
   const db = new DatabaseSync(":memory:");
   const ctx = {
     storage: {
+      transactionSync(callback) {
+        db.exec("SAVEPOINT rating");
+        try {
+          const result = callback();
+          db.exec("RELEASE rating");
+          return result;
+        } catch (error) {
+          db.exec("ROLLBACK TO rating; RELEASE rating");
+          throw error;
+        }
+      },
       sql: {
         exec(query, ...params) {
           return db.prepare(query).all(...params);

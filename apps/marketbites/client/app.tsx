@@ -1,4 +1,5 @@
 import { StandMap, navigationUrl } from "./stand-map";
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 type Stats = {
@@ -363,6 +364,7 @@ function RatingModal({
   onSaved: (stats: Stats, vote: Vote) => void;
 }) {
   const ref = useModal(onClose);
+  const [requestId] = useState(() => crypto.randomUUID());
   const [wine, setWine] = useState(previous?.wine || 0),
     [atmosphere, setAtmosphere] = useState(previous?.atmosphere || 0);
   const [priceText, setPriceText] = useState(
@@ -386,7 +388,7 @@ function RatingModal({
     try {
       const result = await api<{ stats: Stats; vote: Vote }>("/api/votes", {
         method: "POST",
-        body: JSON.stringify({ standId: stand.id, wine, atmosphere, price }),
+        body: JSON.stringify({ standId: stand.id, wine, atmosphere, price, requestId }),
       });
       onSaved(result.stats, result.vote);
       onClose();
@@ -564,6 +566,7 @@ function Details({
   onClose,
   onFavorite,
   onRate,
+  onStandViewed,
 }: {
   id: string;
   stats?: Stats;
@@ -572,12 +575,21 @@ function Details({
   onClose: () => void;
   onFavorite: () => void;
   onRate: (stand: Stand) => void;
+  onStandViewed?: (id: string) => void;
 }) {
   const [detail, setDetail] = useState<Detail | null>(null),
     [error, setError] = useState(""),
     [active, setActive] = useState(0),
     [retry, setRetry] = useState(0);
   const gallery = useRef<HTMLDivElement>(null);
+  const viewed = useRef(false);
+  // Runs after the details have rendered, never merely on a resource fetch.
+  useEffect(() => {
+    if (detail && !viewed.current) {
+      viewed.current = true;
+      onStandViewed?.(id);
+    }
+  }, [detail, id, onStandViewed]);
   useEffect(() => {
     let alive = true;
     setError("");
@@ -785,7 +797,12 @@ function Details({
   );
 }
 
-export function App() {
+export function App({ onStandViewed, onRatingSaved, onStandFavorited, feedback }: {
+  onStandViewed?: (id: string) => void;
+  onRatingSaved?: () => void;
+  onStandFavorited?: () => void;
+  feedback?: ComponentChildren;
+} = {}) {
   const [stands, setStands] = useState<Stand[]>([]),
     [votes, setVotes] = useState<Record<string, Vote>>({}),
     [favorites, setFavorites] = useState(loadFavorites);
@@ -838,6 +855,7 @@ export function App() {
     return () => clearTimeout(t);
   }, [toast]);
   function favorite(id: string) {
+    const added = !favorites.includes(id);
     const next = favorites.includes(id)
       ? favorites.filter((x) => x !== id)
       : [...favorites, id];
@@ -846,7 +864,9 @@ export function App() {
       localStorage.setItem("bg:favorites", JSON.stringify(next));
     } catch {
       setToast("Dein Browser kann die Merkliste nicht dauerhaft speichern.");
+      return;
     }
+    if (added) onStandFavorited?.();
   }
   function open(id: string) {
     rememberedScroll.current = window.scrollY;
@@ -874,6 +894,7 @@ export function App() {
       old.map((s) => (s.id === rating.id ? { ...s, stats } : s)),
     );
     setVotes((old) => ({ ...old, [rating.id]: vote }));
+    onRatingSaved?.();
   }
   let filtered = stands.filter(
     (s) =>
@@ -958,6 +979,7 @@ export function App() {
           onClose={close}
           onFavorite={() => favorite(selected)}
           onRate={setRating}
+          onStandViewed={onStandViewed}
         />
       ) : tab === "map" ? (
         loading ? <main class="page-width"><p role="status">Stände werden geladen …</p></main> : error ? <main class="page-width"><p role="alert">{error}</p><button class="button secondary" onClick={() => setRetry((n) => n + 1)}>Erneut versuchen</button></main> : <StandMap stands={stands} favorites={favorites} onFavorite={favorite} onOpen={open} />
@@ -1207,6 +1229,7 @@ export function App() {
           </section>
         </main>
       )}
+      {feedback}
       <footer class="site-footer page-width">
         <span>
           MarketBites<span class="brand-dot">.</span>

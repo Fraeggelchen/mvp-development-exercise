@@ -12,6 +12,8 @@ test("map markers, favorites, walking navigation and live location", async ({ pa
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto("/");
   await page.getByRole("button", { name: "Almhütte Markmann merken", exact: true }).click();
+  if (process.env.TEST_VARIANT === "learning")
+    await page.getByRole("button", { name: "Feedback schließen" }).click();
   const nav = page.locator(info.project.name.startsWith("mobile") ? ".mobile-nav" : ".desktop-nav");
   await nav.getByRole("button", { name: "Karte", exact: true }).click();
   await expect(page.locator(".stand-map-marker")).toHaveCount(17);

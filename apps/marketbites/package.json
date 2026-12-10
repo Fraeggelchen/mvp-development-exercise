@@ -12,7 +12,7 @@
     "dev:learning": "npm run build:learning && applet dev",
     "deploy": "npm run deploy:core",
     "deploy:core": "npm run build:core && applet deploy",
-    "deploy:learning": "npm run build:learning && applet deploy",
+    "deploy:learning": "npm run build:learning && node scripts/deploy-learning.mjs",
     "test": "npm run test:core && npm run test:learning",
     "test:core": "npm run build:core && node --test test/*.test.js",
     "test:learning": "npm run build:learning && node --test test/*.test.js",

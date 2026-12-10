@@ -8,23 +8,36 @@ import { stands } from "../generated/stands.js";
 function context(db) {
   return {
     storage: {
+      transactionSync(callback) {
+        db.exec("SAVEPOINT rating");
+        try {
+          const result = callback();
+          db.exec("RELEASE rating");
+          return result;
+        } catch (error) {
+          db.exec("ROLLBACK TO rating; RELEASE rating");
+          throw error;
+        }
+      },
       sql: { exec: (query, ...params) => db.prepare(query).all(...params) },
     },
   };
 }
 
 for (const [variant, State] of [["core", CoreState], ["learning", LearningState]]) {
-  test(`${variant}: foundation has only the product schema and routes`, async () => {
+  test(`${variant}: only the learning composition mounts module tables and routes`, async () => {
     const db = new DatabaseSync(":memory:");
     try {
       const state = new State(context(db));
       const tables = db.prepare(
         "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",
       ).all().map((row) => row.name);
-      assert.deepEqual(tables, ["limits", "settings", "votes"]);
-      for (const path of ["/api/feedback", "/api/events", "/learning"]) {
+      assert.deepEqual(tables, variant === "core"
+        ? ["limits", "settings", "votes"]
+        : ["events", "feedback", "limits", "settings", "votes"]);
+      for (const path of ["/api/feedback", "/api/events", "/api/learning"]) {
         const response = await state.fetch(new Request(`https://example.test${path}`));
-        assert.equal(response.status, 404);
+        assert.equal(response.status, variant === "core" ? 404 : path === "/api/learning" ? 200 : 405);
       }
     } finally {
       db.close();
@@ -48,6 +61,7 @@ test("core to learning preserves existing ratings and database settings", async 
     const learning = new LearningState(context(db));
     assert.deepEqual(db.prepare("SELECT * FROM votes").all(), votes);
     assert.deepEqual(db.prepare("SELECT * FROM settings").all(), settings);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM events").get().count, 0);
     const bootstrap = await learning.fetch(new Request("https://example.test/api/bootstrap", {
       headers: { Cookie: response.headers.get("set-cookie").split(";")[0] },
     }));
