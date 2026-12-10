@@ -15,7 +15,7 @@ const baseHeaders = {
   "Content-Security-Policy":
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
 };
-const json = (body, status = 200, extra = {}) =>
+export const json = (body, status = 200, extra = {}) =>
   Response.json(body, {
     status,
     headers: { ...baseHeaders, "Cache-Control": "no-store", ...extra },
@@ -26,7 +26,7 @@ class HttpError extends Error {
     this.status = status;
   }
 }
-const fail = (status, message) => {
+export const fail = (status, message) => {
   throw new HttpError(status, message);
 };
 const hex = (bytes) =>
@@ -83,7 +83,8 @@ function visitorCookie(request) {
 }
 
 export class AppletState {
-  constructor(ctx) {
+  constructor(ctx, { recordRatingCreated = () => {} } = {}) {
+    this.recordRatingCreated = recordRatingCreated;
     this.ctx = ctx;
     this.sql = ctx.storage.sql;
     // Remove the retired synthetic-rating data; real visitor votes are untouched.
@@ -207,6 +208,20 @@ export class AppletState {
         now + ttl,
       );
   }
+  async publicWrite(request, scope, maximum) {
+    if (request.method !== "POST") fail(405, "Methode nicht erlaubt.");
+    const url = new URL(request.url);
+    const origin = request.headers.get("origin");
+    if ((origin && origin !== url.origin) ||
+        request.headers.get("sec-fetch-site") === "cross-site")
+      fail(403, "Bitte direkt in der App senden.");
+    const input = await bodyOf(request);
+    const now = Date.now();
+    const network = await this.networkKey(request, now);
+    this.rateCheck([[`${scope}:${network}`, maximum, 600000]], now);
+    await this.ctx.storage.setAlarm?.(now + 600000);
+    return input;
+  }
   async fetch(request) {
     try {
       return await this.route(request);
@@ -269,8 +284,15 @@ export class AppletState {
       )
         fail(403, "Bitte direkt in der App bewerten.");
       const existing = visitorCookie(request);
-      const token = existing || random();
       const input = await bodyOf(request);
+      if (input.requestId !== undefined &&
+          (typeof input.requestId !== "string" || !/^[a-f0-9-]{36}$/.test(input.requestId)))
+        fail(400, "Ungültige Anfrage-ID.");
+      // A stable per-submission ID also recovers a first-vote cookie when its
+      // response was lost. No request ID is stored or included in events.
+      const token = existing || (input.requestId
+        ? await digest(`${this.networkSecret}:vote:${input.requestId}`)
+        : random());
       if (!byId.has(input.standId)) fail(400, "Unbekannter Stand.");
       if (
         ![input.wine, input.atmosphere].every(
@@ -303,16 +325,17 @@ export class AppletState {
         ],
         now,
       );
-      this.sql.exec(
-        "INSERT INTO votes(visitor,stand,wine,atmosphere,price_cents,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(visitor,stand) DO UPDATE SET wine=excluded.wine,atmosphere=excluded.atmosphere,price_cents=CASE WHEN ? THEN excluded.price_cents ELSE votes.price_cents END,updated_at=excluded.updated_at",
-        visitor,
-        input.standId,
-        input.wine,
-        input.atmosphere,
-        price,
-        now,
-        hasPrice ? 1 : 0,
-      );
+      this.ctx.storage.transactionSync(() => {
+        const exists = [...this.sql.exec(
+          "SELECT 1 FROM votes WHERE visitor=? AND stand=?", visitor, input.standId,
+        )].length > 0;
+        this.sql.exec(
+          "INSERT INTO votes(visitor,stand,wine,atmosphere,price_cents,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(visitor,stand) DO UPDATE SET wine=excluded.wine,atmosphere=excluded.atmosphere,price_cents=CASE WHEN ? THEN excluded.price_cents ELSE votes.price_cents END,updated_at=excluded.updated_at",
+          visitor, input.standId, input.wine, input.atmosphere, price, now,
+          hasPrice ? 1 : 0,
+        );
+        if (!exists) this.recordRatingCreated(input.standId, now);
+      });
       const saved = [
         ...this.sql.exec(
           "SELECT price_cents FROM votes WHERE visitor=? AND stand=?",

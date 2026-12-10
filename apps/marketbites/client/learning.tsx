@@ -1,5 +1,22 @@
 import { render } from "preact";
 import { App } from "./app";
+import { FeedbackPrompt } from "./modules/feedback-prompt";
+import { LearningPage } from "./modules/learning-page";
 
-// Learning composition: feedback and dashboard UI will be mounted here.
-render(<App />, document.getElementById("app")!);
+function standViewed(standId: string) {
+  const body = JSON.stringify({ id: crypto.randomUUID(), name: "stand_viewed", standId });
+  // One best-effort retry with the same event ID. Browsing never waits for tracking.
+  const send = () => fetch("/api/events", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body,
+  });
+  void send().then((response) => {
+    if (response.status >= 500) return send();
+  }, () => send()).catch(() => {});
+}
+
+render(
+  location.pathname.replace(/\/$/, "") === "/learning"
+    ? <LearningPage />
+    : <App onStandViewed={standViewed} feedback={<FeedbackPrompt />} />,
+  document.getElementById("app")!,
+);

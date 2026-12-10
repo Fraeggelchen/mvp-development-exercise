@@ -98,7 +98,8 @@ const js = await readFile("generated/app.js", "utf8");
 const css = (
   await transform(
     (await readFile("node_modules/leaflet/dist/leaflet.css", "utf8")) + "\n" +
-    (await readFile("client/styles.css", "utf8")).replace("__FONT__", fontPath),
+    (await readFile("client/styles.css", "utf8")).replace("__FONT__", fontPath) +
+    (variant === "learning" ? "\n" + await readFile("client/modules/learning.css", "utf8") : ""),
     { loader: "css", minify: true },
   )
 ).code;
@@ -112,10 +113,10 @@ const imprint = (await readFile("client/impressum.html", "utf8")).replace(
   "__STYLE__",
   cssPath,
 );
-const privacy = (await readFile("client/datenschutz.html", "utf8")).replace(
-  "__STYLE__",
-  cssPath,
-);
+const privacy = (await readFile("client/datenschutz.html", "utf8"))
+  .replace("__STYLE__", cssPath)
+  .replace("__LEARNING_NOTICE__", variant === "learning"
+    ? await readFile("client/modules/learning-privacy.html", "utf8") : "");
 const assets = {
   "/": { content: html, type: "text/html; charset=utf-8" },
   "/datenschutz": { content: privacy, type: "text/html; charset=utf-8" },
@@ -130,6 +131,10 @@ const assets = {
   [jsPath]: { content: js, type: "text/javascript; charset=utf-8" },
   [cssPath]: { content: css, type: "text/css; charset=utf-8" },
 };
+if (variant === "learning") {
+  assets["/learning"] = { content: html, type: "text/html; charset=utf-8" };
+  assets["/learning/"] = assets["/learning"];
+}
 await writeFile(
   "generated/assets.js",
   `export const assets=${JSON.stringify(assets)};\n`,

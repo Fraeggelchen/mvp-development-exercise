@@ -25,13 +25,27 @@ Both variants share one package, lockfile, product implementation and Applet.one
 | Deploy | `npm run deploy:core` | `npm run deploy:learning` |
 | API tests | `npm run test:core` | `npm run test:learning` |
 
-**Currently this is foundation wiring only:** the learning variant behaves like core. Feedback and learning modules are not implemented yet. See [the learning spec](../../specs/mvp-learning.md).
+Core contains browsing and ratings only. The learning variant adds:
 
-`src/app.js` and `client/app.tsx` contain the shared product. `src/core.js`, `src/learning.js`, `client/core.tsx` and `client/learning.tsx` are explicit composition entry points. The build selects a client entry and writes `generated/server.js`; the stable `src/index.js` forwards its exports for Applet.one. There are no runtime variant flags.
+- **Feedback:** a Yes/No prompt with optional text (500 characters), persisted in SQLite.
+- **Learning:** deduplicated stand-view events, transactional rating-creation events and a public `/learning` dashboard with totals, most-viewed stands and the latest 20 text responses.
+
+The dashboard requires no login. Feedback is publicly visible: use demo data only, never personal or sensitive information. There are no retention/deletion features. See [the learning spec](../../specs/mvp-learning.md).
+
+`src/app.js` and `client/app.tsx` contain the shared product. `src/core.js`, `src/learning.js`, `client/core.tsx` and `client/learning.tsx` are explicit composition entry points. The build selects a client entry and writes `generated/server.js`; the stable `src/index.js` forwards its exports for Applet.one. There are no runtime variant flags. Local modules live under `src/modules/` and `client/modules/`; core does not import them. The learning build also includes its dashboard route, styles and privacy disclosure.
 
 `npm run build`, `npm run dev` and `npm run deploy` default to core. `npm test` builds and runs the API suite against both variants sequentially. Builds share the ignored `generated/` directory, so run one variant at a time; the last build determines what Applet.one serves. Both variants are typechecked by `npm run typecheck`. Browser tests default to core; run `TEST_VARIANT=learning npm run test:browser` for the learning variant. Stop any dev server on the test port first so the suite can start the requested variant.
 
 To upgrade a core deployment to learning, run `npm run deploy:learning` with the same deployment identity. Keep the existing binding, class and object name unchanged to preserve ratings. Separate side-by-side deployments are optional.
+
+### Module integration points
+
+- `App` accepts an optional `onStandViewed` callback and feedback UI slot. Details signal once after rendering; reopening counts again. Tracking retries once with the same event ID and never blocks browsing.
+- `AppletState` accepts a `recordRatingCreated` callback, invoked only for new ratings inside `storage.transactionSync`. If recording fails, the rating rolls back too. A per-submission request ID keeps first-vote retries stable even if the cookie response was lost.
+- `src/learning.js` mounts `POST /api/feedback`, `POST /api/events` (views only) and `GET /api/learning`, reusing the product's origin, payload-size and network-rate protections.
+- Feedback exposes `submit` and `report`; learning exposes activity recording and `report`. Dashboard composition receives feedback's reporting interface explicitly. Neither module queries the other's tables.
+
+Tests cover both builds, core-to-learning upgrades, module independence, event deduplication, transaction rollback, first-vote retries, persistence across state restarts and browser integration. Persistence across an actual redeployment still needs a deployment check.
 
 ## Test
 
