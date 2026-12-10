@@ -1,3 +1,5 @@
+import { json, sendAsset, isCrossSite, createWriteLimiter } from "./http.js";
+
 export const schema = `CREATE TABLE IF NOT EXISTS counter (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   value INTEGER NOT NULL CHECK (value >= 0 AND value <= 9007199254740991)
@@ -25,6 +27,7 @@ const html = `<!doctype html>
     <p id="status" role="status">Loading…</p>
     <button id="refresh" class="secondary">Refresh value</button>
     <p class="hint">Refresh or redeploy: the value stays in SQLite.</p>
+    <p class="hint"><a href="/">Back to MarketBites</a></p>
     <noscript>This demo needs JavaScript.</noscript>
   </main>
 </body>
@@ -72,29 +75,18 @@ increment.addEventListener('click', () => update(true));
 refresh.addEventListener('click', () => update());
 update();`;
 
-const headers = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
-};
-const json = (body, status = 200, extra = {}) =>
-  Response.json(body, { status, headers: { ...headers, ...extra } });
-
 // A small per-instance safety net, not production-grade abuse protection.
-// A single global bucket bounds writes without cookies, visitor IDs or IP storage.
 export function createApp(store, { now = Date.now, writesPerMinute = 120 } = {}) {
-  let windowStart = now();
-  let writes = 0;
+  const allowWrite = createWriteLimiter({ now, writesPerMinute });
+  const assets = {
+    "/counter": [html, "text/html; charset=utf-8"],
+    "/style.css": [css, "text/css; charset=utf-8"],
+    "/client.js": [client, "text/javascript; charset=utf-8"],
+  };
   return async function fetch(request) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
-      const assets = {
-        "/": [html, "text/html; charset=utf-8"],
-        "/style.css": [css, "text/css; charset=utf-8"],
-        "/client.js": [client, "text/javascript; charset=utf-8"],
-      };
       const asset = Object.hasOwn(assets, path) ? assets[path] : null;
       const allowed = asset ? "GET, HEAD" :
         path === "/api/counter" ? "GET" :
@@ -103,19 +95,14 @@ export function createApp(store, { now = Date.now, writesPerMinute = 120 } = {})
       if (!allowed.split(", ").includes(request.method)) {
         return json({ error: "Method not allowed." }, 405, { Allow: allowed });
       }
-      if (asset) return new Response(request.method === "HEAD" ? null : asset[0], {
-        headers: { ...headers, "Content-Type": asset[1] },
-      });
+      if (asset) return sendAsset(request, ...asset);
       if (request.method === "POST") {
-        const origin = request.headers.get("Origin");
-        if ((origin && origin !== url.origin) || request.headers.get("Sec-Fetch-Site") === "cross-site") {
+        if (isCrossSite(request, url)) {
           return json({ error: "Cross-origin writes are not allowed." }, 403);
         }
-        if (now() - windowStart >= 60_000) { windowStart = now(); writes = 0; }
-        if (writes >= writesPerMinute) {
+        if (!allowWrite()) {
           return json({ error: "Too many increments. Try again shortly." }, 429, { "Retry-After": "60" });
         }
-        writes++;
         return json(store.increment());
       }
       return json(store.read());

@@ -22,14 +22,14 @@ test("starts at zero and serves an accessible counter UI and external assets", a
   assert.deepEqual(await response.json(), { value: 0 });
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("set-cookie"), null);
-  const page = await request(app, "/");
+  const page = await request(app, "/counter");
   assert.match(await page.text(), /aria-live="polite"/);
   for (const [path, type] of [["/client.js", "javascript"], ["/style.css", "css"]]) {
     const asset = await request(app, path);
     assert.equal(asset.status, 200);
     assert.match(asset.headers.get("content-type"), new RegExp(type));
   }
-  assert.equal(await (await request(app, "/", { method: "HEAD" })).text(), "");
+  assert.equal(await (await request(app, "/counter", { method: "HEAD" })).text(), "");
 });
 
 test("increments atomically, is shared by browsers and is really stored in SQLite", async (t) => {

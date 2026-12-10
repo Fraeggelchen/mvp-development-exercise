@@ -1,8 +1,7 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { createApp } from "./app.js";
-import { createStore } from "./store.js";
+import { createSite } from "./site.js";
 
 // Deployments must set this to a path inside their persistent volume.
 const filename = process.env.DATABASE_PATH || "./data/counter.sqlite";
@@ -11,9 +10,9 @@ const db = new Database(filename, { create: true });
 const server = Bun.serve({
   hostname: "0.0.0.0",
   port: Number(process.env.PORT || 3000),
-  fetch: createApp(createStore(db)),
+  fetch: createSite(db),
 });
-console.log(`Hello World listening on ${server.url}; SQLite: ${filename}`);
+console.log(`MarketBites + counter listening on ${server.url}; SQLite: ${filename}`);
 
 for (const signal of ["SIGTERM", "SIGINT"]) {
   process.on(signal, async () => {
