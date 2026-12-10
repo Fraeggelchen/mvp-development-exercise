@@ -17,7 +17,9 @@ Prefer readable composition and a little repetition over a generic framework. No
 
 Owns the prompt, validation, SQLite schema, submission behavior and reporting interface. It has no dependency on stands, ratings or learning.
 
-- One form: Yes/No, optional text up to 500 characters, then Submit.
+- A floating lower-right Feedback button opens a panel with Yes/No, optional text up to 500 characters, then Submit.
+- Automatically open the panel after a successful rating save or adding a favorite, at most once per page load. Reloading resets the invitation for demos and testing. Removing a favorite does not trigger it. Allow closing with a button or Escape, and manual reopening without losing the draft.
+- Keep the widget above mobile navigation and usable on small screens.
 - `POST /api/feedback` stores answer, text and server timestamp.
 - Disable Submit while sending; show thanks on success. On failure, retain input and allow manual retry. No automatic retries or feedback deduplication.
 - State that responses are publicly visible in the demo dashboard and must not contain personal or sensitive information.
@@ -45,7 +47,7 @@ The shared product exposes only:
 
 1. A callback after stand details render.
 2. A synchronous callback for a new rating inside its database transaction.
-3. A UI slot for the feedback prompt.
+3. A UI slot for the feedback widget, plus callbacks after a rating is saved or a favorite is added to invite feedback. These UI signals are separate from transactional activity recording.
 
 The learning composition wires these points. Dashboard composition receives feedback's reporting interface rather than querying its tables. Feedback works without learning; activity reporting works when feedback is omitted.
 
