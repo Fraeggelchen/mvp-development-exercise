@@ -1,49 +1,27 @@
-# MarketBites — market review application
+# MarketBites — Product concept
 
-**App name and brand:** MarketBites. This replaces HorseMatch as the example application for this project.
+MarketBites helps visitors choose food-and-drink stands at a market, festival or similar event. Visitors browse stands, consult ratings and contribute their own experiences.
 
-## Concept
+## Core experience
 
-Help visitors discover and review food-and-drink stands at a market: street-food markets, farmers' markets, festivals or Christmas markets. The application is not specific to Glühwein or alcoholic drinks.
+- Explore one market's stands, with names, descriptions and locations.
+- Open a stand to see details and rating summaries.
+- Submit a rating and see it reflected in the stored summary.
 
-The initial version covers **one market per deployment**, with several seeded stands offering food, drinks or both. Supporting multiple markets is a possible later extension, not an Exercise 1 requirement.
+The reference app in [`apps/marketbites/`](../apps/marketbites/) includes 17 Bonn stands, photos, maps, favorites, taste and atmosphere ratings, and optional price reports. Ratings are editable within the same browser, without an account.
 
-## Reference application
+[Exercise 1](exercise-1.md) uses a smaller model: fictional stands and one overall 1–5-star rating per submission. It does not require the reference app's extra features or browser-based ownership.
 
-Local reference: `/Users/mdl/workspace/applet-one/internal-examples/bonner-gluehwein`.
+## Learning question
 
-The reference is a mobile-first Bonn market app with stand listings/details, 1–5-star ratings for Glühwein and atmosphere, optional price reports, search, filters, rankings, maps, galleries and browser-based editable votes. Its backend uses embedded SQLite through Applet/Durable Objects; its frontend uses Preact + TypeScript.
+Do visitors find MarketBites useful when choosing a food or drink stand?
 
-Borrow the useful core—discover stands, submit ratings, display persisted summaries—not the complete feature set or its platform-specific implementation. The exercise remains JavaScript + embedded SQLite across four selectable deployment targets. Preact, TypeScript, Leaflet and the reference's build/media pipeline are not required.
+The **learning variant** adds feedback, activity tracking and a dashboard to the shared product. Counts show actions, not unique visitors or proof of usefulness; direct feedback adds another perspective.
 
-## First implementation baseline
+[Exercise 2](exercise-2.md) covers integrating these capabilities. The [module spec](mvp-learning.md) defines their boundaries and behavior.
 
-The original app has been copied into this repository and deployed separately at https://market-bites.applet.works (`market-reviews-exercise`, Applet workspace `demo`). It is now branded **MarketBites**, with general food-and-drink labels. It retains the original Bonn stand data and features, including browser voting cookies and editable ratings. This is not yet the simplified implementation below. The hosting identifier remains `market-reviews-exercise` to preserve the existing deployment and database. The app lives in [`apps/marketbites/`](../apps/marketbites/); see its [README](../apps/marketbites/README.md) for run/deploy instructions and the project [README](../README.md) for validation results.
+## Scope
 
-## Proposed Exercise 1 scope
+Use JavaScript + embedded SQLite, with one market per deployment. Accounts, payments, stand administration and multiple markets are outside these exercises.
 
-- Seed a small collection of fictional stands with name, description, location within the market and category: food, drinks or both.
-- List stands and let visitors select a stand.
-- Submit one overall **1–5-star rating of the stand's food/drink experience**. Ratings attach to a stand, not to individual menu items.
-- Show the number of submitted ratings and their average for each stand.
-- Show “No ratings yet” rather than inventing a score.
-
-Example fictional stands: a dumpling kitchen, a coffee cart, a lemonade stand and a bakery. Photos are optional; use owned/licensed assets or simple placeholders, not unreviewed copies of the reference's photographs.
-
-### Deliberately simple submission model
-
-Exercise 1 has no accounts, cookies, browser identities or ownership. Each deliberate submission is a new rating; one person can submit more than once. Counts describe **submissions, not distinct visitors**. This is a teaching demo, not a trustworthy public ranking system.
-
-Disable duplicate clicks while a request is pending. Reusing the same submission identifier on a retry must not insert another row. This is request deduplication, not proof of a unique reviewer. Do not silently retry uncertain writes with a new identifier.
-
-No free-text review, price reporting, separate atmosphere score, maps, geolocation, galleries, favorites, leaderboards or live data import in the first exercise. Those features would obscure the initial JavaScript + database lesson.
-
-## Later scope — decision required
-
-Exercise 2 can introduce authenticated reviewers, ownership of ratings, authorization and hypothesis-linked analytics. A candidate flow is sign in → browse stands → submit or edit own rating → inspect persisted summaries and events.
-
-Choose the exact hypothesis and evidence plan before finalizing that workflow. Further rating dimensions, written reviews, moderation, filters and multi-market support are possible extensions, not agreed requirements.
-
-## Reuse and publication boundaries
-
-The reference is an inspiration and implementation reference, not a verified cross-platform starter. Confirm reuse rights before copying code or assets. Do not copy its operator details, privacy notices, imported business data or source-specific legal assumptions into this project. Use synthetic fixtures for the exercises and keep workshop activity separate from real-user evidence.
+Use fictional data for participant builds. Before publishing a copy of the reference app, review image permissions and replace operator details and legal notices.
