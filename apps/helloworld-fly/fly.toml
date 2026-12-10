@@ -1,5 +1,5 @@
 # Replace with your globally unique Fly app name before deploying.
-app = "helloworld-counter-change-me"
+app = "helloworld-counter-sandra-2026"
 primary_region = "fra"
 
 [build]
