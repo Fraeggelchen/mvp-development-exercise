@@ -2,3 +2,5 @@ node_modules
 data
 .git
 test
+# Original photo (3.5 MB) stays local
+weihnachtsmarkt.jpeg

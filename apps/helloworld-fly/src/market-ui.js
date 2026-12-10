@@ -16,10 +16,16 @@ export const page = `<!doctype html>
 <body>
   <div class="sky" aria-hidden="true"></div>
   <main>
-    <header>
-      <p class="eyebrow">MarketBites · Christmas edition</p>
-      <h1>${marketName}</h1>
-      <p>Pick a stand, see what other visitors think and add your own rating.</p>
+    <header class="hero" lang="de">
+      <img src="/images/weihnachtsmarkt.webp"
+        srcset="/images/weihnachtsmarkt-800.webp 800w, /images/weihnachtsmarkt.webp 1600w"
+        sizes="(min-width: 60rem) 60rem, 100vw" width="1600" height="900" fetchpriority="high"
+        alt="Verschneiter Weihnachtsmarkt in einer Fachwerk-Altstadt am Abend: beleuchtete Holzbuden mit Lichterketten und Kränzen, in der Mitte ein großer geschmückter Weihnachtsbaum, davor der Weihnachtsmann mit vielen Elfen.">
+      <div class="hero-text">
+        <p class="eyebrow">MarketBites · Weihnachtsedition</p>
+        <h1>${marketName}</h1>
+        <p>Entdecke die Stände, sieh dir an, wie andere Besucher sie bewerten, und vergib deine eigenen Sterne.</p>
+      </div>
     </header>
     <section aria-labelledby="stands-title">
       <h2 id="stands-title">Stands</h2>
@@ -88,12 +94,29 @@ body { margin: 0; padding: 1.5rem; min-height: 100svh; background: var(--white);
 }
 
 main { position: relative; z-index: 1; width: min(100%, 60rem); margin: 0 auto; display: grid; gap: 2rem; }
-header, .rate {
+.rate {
   background: var(--white); border-radius: 1.25rem; padding: 1.5rem;
   border: 2px solid var(--fir); box-shadow: 0 .75rem 2.5rem #10442a1a;
 }
-header { border-top: .5rem solid var(--red); text-align: center; }
-h1 { margin: .25rem 0; font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--fir-dark); }
+/* Header photo with a dark gradient so the white heading stays readable. */
+.hero {
+  position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--fir-dark);
+  min-height: clamp(17rem, 48vw, 28rem); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end;
+  border-bottom: .4rem solid var(--gold); box-shadow: 0 .75rem 2.5rem #10442a33;
+}
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, #08140ee6 0%, #08140ea6 38%, #08140a33 70%, #0000 100%);
+}
+.hero-text { position: relative; z-index: 1; padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem); text-align: center; color: var(--white); }
+.hero-text p { text-shadow: 0 1px 3px #000c; max-width: 36rem; margin-inline: auto; }
+.hero .eyebrow { color: var(--gold); }
+h1 { margin: .25rem 0; font-size: clamp(2rem, 8vw, 3.6rem); color: var(--white); text-shadow: 0 2px 8px #000c; overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  h1::before, h1::after { display: none; }
+  .hero .eyebrow { letter-spacing: .05em; font-size: .7rem; }
+}
 h1::before, h1::after { content: "✦"; color: var(--gold-deep); font-size: .6em; vertical-align: middle; margin: 0 .5em; }
 h2 { font-size: 1.3rem; margin: 0 0 .75rem; color: var(--fir-dark); }
 #stands-title { text-align: center; }

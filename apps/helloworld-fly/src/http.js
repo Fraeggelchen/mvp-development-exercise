@@ -9,9 +9,9 @@ export const headers = {
 export const json = (body, status = 200, extra = {}) =>
   Response.json(body, { status, headers: { ...headers, ...extra } });
 
-export const sendAsset = (request, body, type) =>
+export const sendAsset = (request, body, type, extra = {}) =>
   new Response(request.method === "HEAD" ? null : body, {
-    headers: { ...headers, "Content-Type": type },
+    headers: { ...headers, "Content-Type": type, ...extra },
   });
 
 export function isCrossSite(request, url) {

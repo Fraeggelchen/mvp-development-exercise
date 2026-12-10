@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { json, sendAsset, isCrossSite, createWriteLimiter } from "./http.js";
 import { page, css, client } from "./market-ui.js";
 import { standArt } from "./market-art.js";
@@ -7,6 +8,14 @@ const RATING_PATH = /^\/api\/stands\/([^/]+)\/ratings$/;
 const STAND_ID = /^[a-z0-9-]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_BODY_CHARS = 1024;
+
+// Static files from public/, read once at startup. Unhashed names, so cache for a day only.
+const publicDir = new URL("../public/", import.meta.url);
+const staticCache = { "Cache-Control": "public, max-age=86400" };
+const staticFiles = Object.fromEntries(
+  ["images/weihnachtsmarkt.webp", "images/weihnachtsmarkt-800.webp"].map((file) =>
+    [`/${file}`, [readFileSync(new URL(file, publicDir)), "image/webp", staticCache]]),
+);
 
 // Returns null for paths it does not own, so the site can fall through to the counter.
 export function createMarketApp(store, { now = Date.now, writesPerMinute = 120 } = {}) {
@@ -53,6 +62,7 @@ export function createMarketApp(store, { now = Date.now, writesPerMinute = 120 }
     const path = url.pathname;
     const art = path.match(ART_PATH);
     const asset = Object.hasOwn(assets, path) ? assets[path] :
+      Object.hasOwn(staticFiles, path) ? staticFiles[path] :
       art && Object.hasOwn(standArt, art[1]) ? [standArt[art[1]], "image/svg+xml"] : null;
     const rating = path.match(RATING_PATH);
     const allowed = asset ? "GET, HEAD" : path === "/api/stands" ? "GET" : rating ? "POST" : null;

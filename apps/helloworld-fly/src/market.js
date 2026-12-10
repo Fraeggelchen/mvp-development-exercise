@@ -20,7 +20,7 @@ CREATE INDEX IF NOT EXISTS ratings_by_stand ON ratings (stand_id);
 `;
 
 // Fictional market and stands for the exercise.
-export const marketName = "Riverside Night Market";
+export const marketName = "Weihnachtsmarkt";
 export const seedStands = [
   { id: "golden-dumpling", name: "Golden Dumpling House", category: "food", location: "Row A, stand 3",
     description: "Hand-folded dumplings with chili oil, steamed or pan-fried while you wait." },

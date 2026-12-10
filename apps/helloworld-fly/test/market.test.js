@@ -181,3 +181,20 @@ test("serves one SVG illustration per seeded stand plus a fallback, nothing else
   assert.equal((await request(app, "/art/default.svg", { method: "POST" })).status, 405);
   assert.match((await request(app, "/")).headers.get("content-security-policy"), /img-src 'self'/);
 });
+
+test("serves the compressed header photo with alt text, German title and day-long caching", async (t) => {
+  const { app } = setup(t);
+  for (const path of ["/images/weihnachtsmarkt.webp", "/images/weihnachtsmarkt-800.webp"]) {
+    const response = await request(app, path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("content-type"), "image/webp");
+    assert.equal(response.headers.get("cache-control"), "public, max-age=86400");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    assert.equal(new TextDecoder().decode(bytes.slice(8, 12)), "WEBP");
+    assert.ok(bytes.length < 300 * 1024, `${path} is ${bytes.length} bytes`);
+  }
+  assert.equal((await request(app, "/images/weihnachtsmarkt.jpeg")).status, 404);
+  const html = await (await request(app, "/")).text();
+  assert.match(html, /<h1>Weihnachtsmarkt<\/h1>/);
+  assert.match(html, /<img src="\/images\/weihnachtsmarkt\.webp"[^>]*alt="Verschneiter Weihnachtsmarkt[^"]+"/);
+});
