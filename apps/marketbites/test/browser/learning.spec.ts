@@ -15,6 +15,7 @@ test("feedback retries preserve input and public dashboard renders text safely",
   test.skip(!learning);
   await page.goto("/");
   const comment = `Demo ${crypto.randomUUID()} <img src=x onerror=alert(1)>`;
+  await page.getByRole("button", { name: "Feedback", exact: true }).click();
   await page.getByRole("radio", { name: "Ja", exact: true }).check();
   await page.getByRole("textbox", { name: /Kommentar/ }).fill(comment);
   await page.route("**/api/feedback", (route) => route.abort(), { times: 1 });
@@ -57,13 +58,16 @@ test("actual detail opens track once, retries reuse event IDs and tracking never
   await page.getByRole("radio", { name: "4 Sterne – Geschmack", exact: true }).check();
   await page.getByRole("radio", { name: "5 Sterne – Atmosphäre", exact: true }).check();
   await page.getByRole("button", { name: "Bewertung abgeben" }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(page.getByRole("dialog", { name: "War MarketBites hilfreich?" })).toBeVisible();
+  await page.getByRole("button", { name: "Feedback schließen" }).click();
   const created = await (await page.request.get("/api/learning")).json();
   expect(created.totals.rating_created).toBe(before.totals.rating_created + 1);
   await page.getByRole("button", { name: "Bewertung ändern" }).click();
   await page.getByRole("radio", { name: "3 Sterne – Geschmack", exact: true }).check();
   await page.getByRole("button", { name: "Bewertung aktualisieren" }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(page.getByRole("dialog", { name: "War MarketBites hilfreich?" })).toHaveCount(0);
   const edited = await (await page.request.get("/api/learning")).json();
   expect(edited.totals.rating_created).toBe(created.totals.rating_created);
   await page.getByRole("button", { name: "Alle Stände", exact: true }).click();

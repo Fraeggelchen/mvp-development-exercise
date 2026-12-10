@@ -68,6 +68,8 @@ test("mobile-ready browsing, progressive gallery, favorites and real voting", as
   await page
     .getByRole("button", { name: "Almhütte Markmann merken", exact: true })
     .click();
+  if (process.env.TEST_VARIANT === "learning")
+    await page.getByRole("button", { name: "Feedback schließen" }).click();
   const nav = page.locator(
     info.project.name.startsWith("mobile") ? ".mobile-nav" : ".desktop-nav",
   );

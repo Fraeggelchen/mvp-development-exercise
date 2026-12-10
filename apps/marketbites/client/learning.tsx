@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { useState } from "preact/hooks";
 import { App } from "./app";
 import { FeedbackPrompt } from "./modules/feedback-prompt";
 import { LearningPage } from "./modules/learning-page";
@@ -14,9 +15,20 @@ function standViewed(standId: string) {
   }, () => send()).catch(() => {});
 }
 
+function LearningApp() {
+  const [feedbackTrigger, setFeedbackTrigger] = useState(0);
+  const inviteFeedback = () => setFeedbackTrigger((n) => n + 1);
+  return <App
+    onStandViewed={standViewed}
+    onRatingSaved={inviteFeedback}
+    onStandFavorited={inviteFeedback}
+    feedback={<FeedbackPrompt trigger={feedbackTrigger} />}
+  />;
+}
+
 render(
   location.pathname.replace(/\/$/, "") === "/learning"
     ? <LearningPage />
-    : <App onStandViewed={standViewed} feedback={<FeedbackPrompt />} />,
+    : <LearningApp />,
   document.getElementById("app")!,
 );

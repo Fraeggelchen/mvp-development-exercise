@@ -27,7 +27,7 @@ Both variants share one package, lockfile and product implementation, with separ
 
 Core contains browsing and ratings only. The learning variant adds:
 
-- **Feedback:** a Yes/No prompt with optional text (500 characters), persisted in SQLite.
+- **Feedback:** a floating lower-right button opens a Yes/No form with optional text (500 characters), persisted in SQLite. The panel also opens after a saved rating or added favorite, at most once per page load (refreshing resets the automatic invitation); close it with × or Escape and reopen manually anytime.
 - **Learning:** deduplicated stand-view events, transactional rating-creation events and a public `/learning` dashboard with totals, most-viewed stands and the latest 20 text responses.
 
 The dashboard requires no login. Feedback is publicly visible: use demo data only, never personal or sensitive information. There are no retention/deletion features. See [the learning spec](../../specs/mvp-learning.md).
@@ -48,7 +48,7 @@ To upgrade a core deployment in place instead, build learning and publish it usi
 
 ### Module integration points
 
-- `App` accepts an optional `onStandViewed` callback and feedback UI slot. Details signal once after rendering; reopening counts again. Tracking retries once with the same event ID and never blocks browsing.
+- `App` accepts optional `onStandViewed`, `onRatingSaved` and `onStandFavorited` callbacks and a feedback UI slot. The learning composition uses the latter two to invite feedback. Details signal once after rendering; reopening counts again. Tracking retries once with the same event ID and never blocks browsing.
 - `AppletState` accepts a `recordRatingCreated` callback, invoked only for new ratings inside `storage.transactionSync`. If recording fails, the rating rolls back too. A per-submission request ID keeps first-vote retries stable even if the cookie response was lost.
 - `src/learning.js` mounts `POST /api/feedback`, `POST /api/events` (views only) and `GET /api/learning`, reusing the product's origin, payload-size and network-rate protections.
 - Feedback exposes `submit` and `report`; learning exposes activity recording and `report`. Dashboard composition receives feedback's reporting interface explicitly. Neither module queries the other's tables.

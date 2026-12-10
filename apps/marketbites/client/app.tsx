@@ -797,8 +797,10 @@ function Details({
   );
 }
 
-export function App({ onStandViewed, feedback }: {
+export function App({ onStandViewed, onRatingSaved, onStandFavorited, feedback }: {
   onStandViewed?: (id: string) => void;
+  onRatingSaved?: () => void;
+  onStandFavorited?: () => void;
   feedback?: ComponentChildren;
 } = {}) {
   const [stands, setStands] = useState<Stand[]>([]),
@@ -853,6 +855,7 @@ export function App({ onStandViewed, feedback }: {
     return () => clearTimeout(t);
   }, [toast]);
   function favorite(id: string) {
+    const added = !favorites.includes(id);
     const next = favorites.includes(id)
       ? favorites.filter((x) => x !== id)
       : [...favorites, id];
@@ -861,7 +864,9 @@ export function App({ onStandViewed, feedback }: {
       localStorage.setItem("bg:favorites", JSON.stringify(next));
     } catch {
       setToast("Dein Browser kann die Merkliste nicht dauerhaft speichern.");
+      return;
     }
+    if (added) onStandFavorited?.();
   }
   function open(id: string) {
     rememberedScroll.current = window.scrollY;
@@ -889,6 +894,7 @@ export function App({ onStandViewed, feedback }: {
       old.map((s) => (s.id === rating.id ? { ...s, stats } : s)),
     );
     setVotes((old) => ({ ...old, [rating.id]: vote }));
+    onRatingSaved?.();
   }
   let filtered = stands.filter(
     (s) =>
