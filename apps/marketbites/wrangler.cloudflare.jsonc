@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Separate from the Applet.one deployment identity in wrangler.jsonc.
+  "name": "marketbites",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-22",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "APPLET_STATE", "class_name": "AppletState" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AppletState"] }],
+}

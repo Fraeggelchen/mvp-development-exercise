@@ -20,7 +20,7 @@ export default defineConfig({
     { name: "mobile-safari", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
-    command: `npm run dev:${variant} -- --port ${port}`,
+    command: `npm run dev:applet:${variant} -- --port ${port}`,
     url: `http://127.0.0.1:${port}/health`,
     // Always start the requested variant, not a possibly different running build.
     reuseExistingServer: false,
